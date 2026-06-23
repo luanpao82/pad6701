@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Module 14: Summary – PAD 6701</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,700;1,9..40,400&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#FAFAF7;--text:#1C1917;--accent:#FFC904;--accent-dk:#D4A900;--accent-soft:rgba(255,201,4,.1);
+  --muted:#78716C;--border:#E7E5E4;--surface:#FFF;--surface-alt:#F5F5F0;
+  --nav-bg:#1C1917;--nav-text:#FAFAF7;
+  --success:#16A34A;--info:#2563EB;--danger:#DC2626;
+  --font:'DM Sans',system-ui,sans-serif;--mono:'DM Mono',monospace;
+  --w:760px;--sidebar:260px;
+  --xs:4px;--sm:8px;--md:16px;--lg:24px;--xl:32px;--2xl:48px;--3xl:64px;
+  --r:8px;--r-lg:12px;
+  --shadow-sm:0 1px 2px rgba(0,0,0,.06);
+  --shadow:0 1px 3px rgba(0,0,0,.08),0 4px 12px rgba(0,0,0,.04);
+  --shadow-md:0 2px 8px rgba(0,0,0,.08),0 8px 24px rgba(0,0,0,.06);
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--font);font-size:17px;line-height:1.7;color:var(--text);background:var(--bg)}
+.brand-bar{height:4px;background:linear-gradient(90deg,var(--accent) 0%,#FFD54F 50%,var(--accent) 100%);position:fixed;top:0;left:0;right:0;z-index:200}
+
+/* Sidebar */
+.sidebar{
+  width:var(--sidebar);background:var(--nav-bg);color:var(--nav-text);
+  position:fixed;top:4px;left:0;bottom:0;overflow-y:auto;
+  padding:var(--lg) 0 var(--xl);z-index:100;
+  scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.15) transparent;
+}
+.sidebar::-webkit-scrollbar{width:5px}
+.sidebar::-webkit-scrollbar-thumb{background:rgba(255,255,255,.15);border-radius:3px}
+.sb-brand{font-family:var(--mono);font-size:13px;font-weight:500;letter-spacing:.05em;padding:0 var(--lg);margin-bottom:2px;color:var(--accent)}
+.sb-title{font-size:16px;font-weight:700;padding:0 var(--lg);margin-bottom:var(--md);line-height:1.35}
+.sb-section{font-family:var(--mono);font-size:11px;font-weight:500;letter-spacing:.08em;text-transform:uppercase;color:rgba(250,250,247,.3);padding:var(--lg) var(--lg) var(--sm);border-top:1px solid rgba(255,255,255,.06);margin-top:var(--sm)}
+.sb-section:first-of-type{border-top:none;margin-top:0}
+.sidebar a{display:flex;align-items:baseline;gap:4px;padding:8px var(--lg);color:rgba(250,250,247,.6);text-decoration:none;font-size:13.5px;line-height:1.4;border-left:3px solid transparent;transition:all .15s ease}
+.sidebar a:hover{background:rgba(255,255,255,.06);color:var(--nav-text);border-left-color:rgba(255,201,4,.3)}
+.sidebar a.active{background:rgba(255,201,4,.08);color:var(--accent);border-left-color:var(--accent);font-weight:500}
+.sidebar .wk{font-family:var(--mono);font-size:11px;color:rgba(250,250,247,.3);min-width:18px;flex-shrink:0}
+.sidebar a.active .wk{color:rgba(255,201,4,.5)}
+.sidebar .pts{font-family:var(--mono);font-size:10px;color:rgba(250,250,247,.25);margin-left:auto;flex-shrink:0;letter-spacing:.03em}
+.sidebar a.active .pts{color:rgba(255,201,4,.4)}
+
+/* Mobile toggle */
+.menu-toggle{display:none;position:fixed;top:12px;left:12px;z-index:300;background:var(--nav-bg);color:var(--accent);border:none;border-radius:var(--r);padding:8px 14px;font-family:var(--mono);font-size:14px;cursor:pointer;box-shadow:var(--shadow-md)}
+
+/* Main */
+.main{margin-left:var(--sidebar);padding:var(--3xl) var(--2xl) var(--3xl)}
+.content{max-width:var(--w);margin:0 auto}
+
+/* Hero */
+.hero{background:var(--nav-bg);color:var(--nav-text);margin:calc(-1 * var(--3xl)) calc(-1 * var(--2xl)) var(--2xl);padding:var(--3xl) var(--2xl)}
+.hero .content{max-width:var(--w)}
+.hero .badge{background:rgba(255,201,4,.2);color:var(--accent);border:1px solid rgba(255,201,4,.25)}
+.hero .badge-muted{background:rgba(255,255,255,.1);color:rgba(250,250,247,.7);border:1px solid rgba(255,255,255,.1)}
+.hero h1{color:var(--nav-text);font-size:44px;line-height:1.1;margin-top:var(--md);margin-bottom:var(--sm);letter-spacing:-.03em}
+.hero .subtitle{font-size:18px;color:rgba(250,250,247,.5);margin-bottom:0;font-weight:400}
+
+/* Typography */
+h1{font-size:40px;line-height:1.15;font-weight:700;letter-spacing:-.02em;margin-bottom:var(--sm)}
+h2{font-size:22px;font-weight:700;margin-top:var(--3xl);margin-bottom:var(--lg);padding-left:var(--md);border-left:4px solid var(--accent);line-height:1.3}
+h3{font-size:18px;font-weight:700;margin-top:var(--xl);margin-bottom:var(--sm);color:var(--text)}
+h4{font-size:16px;font-weight:700;margin-top:var(--lg);margin-bottom:var(--xs)}
+p{margin-bottom:var(--md)}
+ul,ol{margin-bottom:var(--md);padding-left:var(--lg)}
+li{margin-bottom:6px}
+li::marker{color:var(--muted)}
+a{color:var(--text);text-decoration:underline;text-decoration-color:rgba(255,201,4,.5);text-underline-offset:3px;transition:text-decoration-color .15s}
+a:hover{text-decoration-color:var(--accent);color:var(--text)}
+strong{font-weight:700}
+em{font-style:italic}
+hr{border:none;border-top:1px solid var(--border);margin:var(--2xl) 0}
+
+/* Key facts card */
+.facts{display:grid;grid-template-columns:1fr 1fr 1fr;gap:0;background:var(--surface);border:1px solid var(--border);border-radius:var(--r-lg);overflow:hidden;margin:var(--xl) 0;box-shadow:var(--shadow)}
+.fact{padding:var(--md) var(--lg);border-bottom:1px solid var(--border);border-right:1px solid var(--border)}
+.fact:nth-child(3n){border-right:none}
+.fact:nth-last-child(-n+3){border-bottom:none}
+.fact-label{font-family:var(--mono);font-size:11px;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);margin-bottom:2px}
+.fact-value{font-size:15px;font-weight:500}
+
+/* Tables */
+table{width:100%;border-collapse:separate;border-spacing:0;margin-bottom:var(--lg);font-size:15px;border:1px solid var(--border);border-radius:var(--r);overflow:hidden;box-shadow:var(--shadow-sm)}
+thead{background:var(--nav-bg);color:var(--nav-text)}
+th{font-family:var(--mono);font-size:12px;font-weight:500;letter-spacing:.05em;text-transform:uppercase;text-align:left;padding:10px var(--md)}
+td{padding:10px var(--md);border-bottom:1px solid var(--border);vertical-align:top;background:var(--surface)}
+tbody tr:last-child td{border-bottom:none}
+tbody tr:nth-child(even) td{background:var(--surface-alt)}
+tbody tr:hover td{background:var(--accent-soft)}
+.schedule-table td:first-child{font-family:var(--mono);font-size:14px;white-space:nowrap;text-align:center}
+.schedule-table td:first-child a{color:var(--text);font-weight:700;text-decoration-color:var(--accent)}
+.pts-col{font-family:var(--mono);text-align:center;font-weight:500}
+tr.highlight td{background:rgba(255,201,4,.08);border-left:4px solid var(--accent)}
+tr.break-row td{background:var(--surface-alt);color:var(--muted);font-style:italic}
+tfoot td{background:var(--surface-alt);font-weight:700}
+
+/* Cards */
+.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:var(--lg);margin-bottom:var(--lg);box-shadow:var(--shadow-sm);transition:box-shadow .15s}
+.card:hover{box-shadow:var(--shadow)}
+.card-accent{border-left:4px solid var(--accent);background:linear-gradient(135deg,rgba(255,201,4,.03) 0%,var(--surface) 100%)}
+
+/* Badge */
+.badge{display:inline-block;font-family:var(--mono);font-size:11px;font-weight:500;letter-spacing:.04em;text-transform:uppercase;padding:3px 10px;border-radius:4px;background:var(--border);color:var(--muted)}
+.badge-gold{background:rgba(255,201,4,.2);color:#7C5E00;font-weight:500}
+.badge-dark{background:var(--nav-bg);color:var(--nav-text)}
+.tag{display:inline-block;font-family:var(--mono);font-size:10px;font-weight:500;letter-spacing:.03em;padding:1px 6px;border-radius:3px}
+.tag-de{background:rgba(37,99,235,.12);color:#1D4ED8}
+.tag-gp{background:rgba(255,201,4,.22);color:#7C5E00}
+
+/* Books */
+.book{display:flex;gap:var(--md);background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:var(--md);margin-bottom:var(--md);box-shadow:var(--shadow-sm)}
+.book .cover{width:6px;flex-shrink:0;border-radius:3px;background:var(--accent)}
+.book .meta{font-size:14px}
+.book .bk-title{font-weight:700;font-size:16px;margin-bottom:2px}
+.book .bk-sub{color:var(--muted);font-size:13.5px}
+
+/* Two-column assessment */
+.assess{display:grid;grid-template-columns:1fr 1fr;gap:var(--md);margin:var(--lg) 0}
+.assess .a-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--r-lg);padding:var(--lg);box-shadow:var(--shadow-sm);border-top:4px solid var(--accent)}
+.assess .a-pct{font-family:var(--mono);font-size:34px;font-weight:700;line-height:1;margin-bottom:var(--xs)}
+.assess .a-name{font-weight:700;font-size:16px;margin-bottom:var(--xs)}
+.assess .a-desc{font-size:14px;color:var(--muted)}
+
+/* Grade grid */
+.grade-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:var(--sm)}
+.grade-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:var(--sm) var(--md);text-align:center;box-shadow:var(--shadow-sm);transition:transform .1s,box-shadow .1s}
+.grade-card:hover{transform:translateY(-1px);box-shadow:var(--shadow)}
+.grade-card .letter{font-size:20px;font-weight:700;line-height:1.3}
+.grade-card .range{font-family:var(--mono);font-size:12px;color:var(--muted)}
+
+/* Competency table */
+.comp-table td:first-child{font-weight:600;width:42%}
+
+/* Details / collapsible */
+details{margin-bottom:var(--md);border:1px solid var(--border);border-radius:var(--r);overflow:hidden;box-shadow:var(--shadow-sm)}
+summary{padding:var(--sm) var(--md);font-weight:600;cursor:pointer;background:var(--surface);font-size:15px;list-style:none;display:flex;align-items:center;gap:var(--sm);transition:background .1s}
+summary:hover{background:var(--surface-alt)}
+summary::before{content:'▸';font-family:var(--mono);color:var(--accent);font-size:14px;transition:transform .15s}
+details[open] summary::before{transform:rotate(90deg)}
+details>div{padding:var(--lg);font-size:15px;border-top:1px solid var(--border);background:var(--surface-alt)}
+
+/* Download button */
+.dl-btn{display:inline-block;margin:var(--md) 0 var(--xl);padding:10px 24px;background:var(--nav-bg);color:var(--nav-text);font-family:var(--mono);font-size:14px;font-weight:500;letter-spacing:.03em;text-decoration:none;border-radius:var(--r);box-shadow:var(--shadow);transition:background .15s,transform .1s}
+.dl-btn:hover{background:#333;color:var(--nav-text);transform:translateY(-1px);box-shadow:var(--shadow-md)}
+.dl-btn::before{content:'↓ ';font-size:16px}
+
+/* Footer */
+footer{margin-left:var(--sidebar);padding:var(--xl) var(--2xl);border-top:2px solid var(--accent);font-family:var(--mono);font-size:13px;color:var(--muted);text-align:center;background:var(--surface-alt)}
+
+/* Responsive */
+@media(max-width:900px){
+  .sidebar{transform:translateX(-100%);transition:transform .25s ease}
+  .sidebar.open{transform:translateX(0)}
+  .menu-toggle{display:block}
+  .main{margin-left:0;padding:var(--2xl) var(--lg)}
+  .hero{margin:calc(-1 * var(--2xl)) calc(-1 * var(--lg)) var(--xl);padding:var(--2xl) var(--lg)}
+  .hero h1{font-size:32px}
+  footer{margin-left:0}
+  .facts{grid-template-columns:1fr 1fr}
+  .fact:nth-child(2n){border-right:none}
+  .fact:nth-child(3n){border-right:1px solid var(--border)}
+  .assess{grid-template-columns:1fr}
+  .grade-grid{grid-template-columns:repeat(3,1fr)}
+}
+
+/* Canvas-imported content */
+.cbody{font-size:16px}
+.cbody img{max-width:100%;height:auto;border-radius:var(--r);margin:var(--sm) 0;box-shadow:var(--shadow-sm)}
+.cbody h2{font-size:20px;margin-top:var(--xl);margin-bottom:var(--sm);padding-left:var(--md);border-left:4px solid var(--accent)}
+.cbody h3{font-size:17px}
+.cbody h4{font-size:15px}
+.cbody table{font-size:14px}
+.cbody pre{background:var(--surface-alt);border:1px solid var(--border);border-radius:var(--r);padding:var(--md);overflow-x:auto;font-family:var(--mono);font-size:13px;margin-bottom:var(--md)}
+.cbody code{font-family:var(--mono);font-size:.9em;background:var(--surface-alt);padding:1px 5px;border-radius:4px}
+.cbody pre code{background:none;padding:0}
+.cbody blockquote{border-left:3px solid var(--accent);padding-left:var(--md);margin:var(--md) 0;color:var(--muted)}
+.cbody iframe{max-width:100%;border:1px solid var(--border);border-radius:var(--r)}
+.item{margin-bottom:var(--2xl);scroll-margin-top:var(--lg)}
+.item-head{display:flex;align-items:center;gap:var(--sm);flex-wrap:wrap;margin-bottom:var(--md);padding-bottom:var(--sm);border-bottom:2px solid var(--border)}
+.item-head h2{margin:0;padding:0;border:none;font-size:24px}
+.kind{font-family:var(--mono);font-size:10px;font-weight:500;letter-spacing:.05em;text-transform:uppercase;padding:3px 8px;border-radius:4px}
+.kind-page{background:var(--surface-alt);color:var(--muted)}
+.kind-asn{background:rgba(255,201,4,.22);color:#7C5E00}
+.kind-disc{background:rgba(37,99,235,.12);color:#1D4ED8}
+.linklist{list-style:none;padding-left:0}
+.linklist li{margin-bottom:var(--sm)}
+.linklist a{display:block;background:var(--surface);border:1px solid var(--border);border-left:3px solid var(--accent);border-radius:var(--r);padding:var(--sm) var(--md);text-decoration:none;font-size:15px;box-shadow:var(--shadow-sm);transition:transform .1s,box-shadow .1s}
+.linklist a:hover{transform:translateX(2px);box-shadow:var(--shadow)}
+.linklist .ext::after{content:' ↗';color:var(--muted);font-size:12px}
+.dl-file{display:inline-flex;align-items:center;gap:6px;background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:8px 14px;font-size:14px;text-decoration:none;font-family:var(--mono);box-shadow:var(--shadow-sm);margin:2px 0}
+.dl-file:hover{background:var(--surface-alt)}
+.dl-file::before{content:'↓';color:var(--accent-dk);font-weight:700}
+.asn-meta{display:flex;gap:var(--md);flex-wrap:wrap;font-family:var(--mono);font-size:13px;color:var(--muted);margin-bottom:var(--md)}
+.asn-meta b{color:var(--text)}
+.media-note{background:var(--surface-alt);border:1px dashed var(--border);border-radius:var(--r);padding:var(--md);font-size:14px;color:var(--muted);margin:var(--md) 0}
+.modnav{display:flex;justify-content:space-between;gap:var(--md);margin-top:var(--3xl);padding-top:var(--lg);border-top:1px solid var(--border)}
+.modnav a{flex:1;text-decoration:none;padding:var(--md);border:1px solid var(--border);border-radius:var(--r);background:var(--surface);box-shadow:var(--shadow-sm);transition:box-shadow .15s}
+.modnav a:hover{box-shadow:var(--shadow)}
+.modnav .nl{font-family:var(--mono);font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.05em}
+.modnav .nt{font-weight:700;font-size:15px}
+.modnav .next{text-align:right}
+.toc{background:var(--surface);border:1px solid var(--border);border-radius:var(--r-lg);padding:var(--md) var(--lg);margin:var(--lg) 0;box-shadow:var(--shadow-sm)}
+.toc-label{font-family:var(--mono);font-size:11px;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);margin-bottom:var(--sm)}
+.toc ul{list-style:none;padding-left:0;margin:0;columns:2;column-gap:var(--xl)}
+.toc li{margin-bottom:4px;font-size:14px;break-inside:avoid}
+@media(max-width:600px){.toc ul{columns:1}}
+</style>
+</head>
+<body>
+<div class="brand-bar"></div>
+<button class="menu-toggle" onclick="document.querySelector('.sidebar').classList.toggle('open')" aria-label="Toggle menu">☰ Menu</button>
+<nav class="sidebar">
+  <div class="sb-brand">PAD 6701</div>
+  <div class="sb-title">Analytical Techniques for Public Administration</div>
+  <div class="sb-section">Course</div>
+  <a href="index.html">Overview</a>
+  <div class="sb-section">Modules</div>
+  <a href="module01.html"><span class="wk">01</span> Intro to Data &amp; Project <span class="pts">DE1</span></a>
+  <a href="module02.html"><span class="wk">02</span> Data Management <span class="pts">DE2</span></a>
+  <a href="module03.html"><span class="wk">03</span> Descriptive Statistics <span class="pts">DE3</span></a>
+  <a href="module04.html"><span class="wk">04</span> Viz – Mapping Data <span class="pts">GP1</span></a>
+  <a href="module05.html"><span class="wk">05</span> Viz – Amounts &amp; Proportions <span class="pts">DE4</span></a>
+  <a href="module06.html"><span class="wk">06</span> Viz – Uncertainty <span class="pts">GP2</span></a>
+  <a href="module07.html"><span class="wk">07</span> Simple Regression </a>
+  <a href="module08.html"><span class="wk">08</span> Viz – Relationships <span class="pts">GP3</span></a>
+  <a href="module09.html"><span class="wk">09</span> Data Science &amp; QA/QC <span class="pts">DE5</span></a>
+  <a href="module10.html"><span class="wk">10</span> Multiple Regression <span class="pts">GA1</span></a>
+  <a href="module11.html"><span class="wk">11</span> Viz – Comparisons <span class="pts">DE6</span></a>
+  <a href="module12.html"><span class="wk">12</span> Data-Driven Decisions </a>
+  <a href="module13.html"><span class="wk">13</span> Buffer Week <span class="pts">GA2</span></a>
+  <a href="module14.html" class="active"><span class="wk">14</span> Summary <span class="pts">Final</span></a>
+</nav>
+<main class="main">
+<div class="content">
+<p><span class="badge badge-gold">Module 14</span> <span class="badge">Final</span></p>
+<h1>Summary</h1>
+<p class="subtitle" style="font-size:15px;color:var(--muted);margin-bottom:var(--xl)">PAD 6701 · Module 14 of 14</p>
+<div class="toc"><div class="toc-label">On this page</div><ul><li><a href="#asn-9166582">Group Project - Final Report</a></li><li><a href="#asn-8955977">Group Project - Peer Evaluation</a></li></ul></div>
+<section class="item" id="asn-9166582"><div class="item-head"><span class="kind kind-asn">Assignment</span><h2>Group Project - Final Report</h2></div><div class="asn-meta"><span><b>Points:</b> 30</span><span><b>Submit:</b> online upload</span></div><div class="cbody"><div class="description user_content enhanced" data-resource-type="assignment.body" data-resource-id="8761065">
+<p>This is your <strong data-start="117" data-end="149">final policy analysis report</strong>. Your submission must include figures and regression analysis. You will build on your previous assignments, but you must further develop and integrate them so the report is consistent and cohesive throughout.</p>
+<p>Your report must include:</p>
+<ul>
+<li><span>Title page with report title and all group members' names</span></li>
+<li><span>Executive summary (abstract): no more than one page</span></li>
+<li><span>Introduction that clearly presents your research question</span></li>
+<li><span>Figures and regression analysis results (See <a class="instructure_file_link instructure_scribd_file inline_disabled" title="van-holm-et-al-2023-moving-with-the-tide-immigrant-reactions-to-state-level-policy-changes-1.pdf" href="files/118290998_van-holm-et-al-2023-moving-with-the-tide-immigrant-reactions-to-state-level-policy-changes-1.pdf" target="_blank" data-canvas-previewable="false" data-api-endpoint="https://webcourses.ucf.edu/api/v1/courses/1483071/files/118290998" data-api-returntype="File">this paper</a> for examples of how to present descriptive and regression in Table 3 and 4)</span></li>
+<li><span>Reference page or footnotes</span></li>
+<li><span>Incorporate any feedback I have previously provided</span></li>
+</ul>
+<p><span>Not counting the title page, executive summary, footnotes, and references, your report should be at least 8 pages, double-spaced, 12-pt, TNR (Times New Roman) font.</span></p>
+<h3 data-start="992" data-end="1020"><span style="font-size: 14pt;">Submission requirements:</span></h3>
+<ul data-start="1021" data-end="1183">
+<li data-start="1021" data-end="1093">
+<p data-start="1023" data-end="1093">Submit both a <strong data-start="1037" data-end="1054">Word document</strong> and a <strong data-start="1061" data-end="1076">PDF version</strong> of your report</p>
+</li>
+<li data-start="1094" data-end="1183">
+<p data-start="1096" data-end="1183">Submit your <strong data-start="1108" data-end="1121">data file</strong> (not graded directly, but required to verify your analysis)</p>
+</li>
+</ul>
+<p data-start="1185" data-end="1314">&nbsp;</p>
+<p data-start="1185" data-end="1314"><strong data-start="1185" data-end="1194">Note:</strong> Well-written reports may be shared with <strong data-start="1235" data-end="1246">NAKASEC</strong>, a national nonprofit organization serving immigrant communities.</p>
+</div></div></section>
+<section class="item" id="asn-8955977"><div class="item-head"><span class="kind kind-asn">Assignment</span><h2>Group Project - Peer Evaluation</h2></div><div class="asn-meta"><span><b>Points:</b> 5</span><span><b>Submit:</b> online upload</span></div><div class="cbody"><p>Complete and submit the attached form. Be sure to include all group members but yourself.</p>
+<p><a class="instructure_file_link instructure_scribd_file inline_disabled" title="Peer Grading.xlsx" href="files/116715936_Peer_Grading.xlsx" target="_blank" data-api-endpoint="https://webcourses.ucf.edu/api/v1/courses/1483071/files/116715936" data-api-returntype="File">Peer Grading.xlsx</a></p>
+<p>If you have additional comments about specific group members, you can also attach comments.</p></div></section>
+<div class="modnav"><a href="module13.html"><div class="nl">← Previous</div><div class="nt">Module 13: Buffer Week</div></a><a class="next" href="index.html"><div class="nl">Back to</div><div class="nt">Course Overview</div></a></div>
+</div>
+</main>
+<footer>
+  PAD 6701 &middot; School of Public Administration &middot; University of Central Florida &middot; Fall 2025
+</footer>
+<script>
+document.querySelectorAll('.sidebar a').forEach(a=>{a.addEventListener('click',()=>{document.querySelector('.sidebar').classList.remove('open')})});
+</script>
+</body>
+</html>

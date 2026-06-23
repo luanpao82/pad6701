@@ -1,0 +1,108 @@
+---
+title: "comparisons_annotations"
+output:
+  pdf_document: default
+  html_document: default
+---
+First, import your packages. You may need to install scales and ggrepel. This can be done by copying and pasting the below into the console.
+install.packages("scales")
+install.packages("ggrepel")
+
+```{r setup, include=FALSE}
+library(tidyverse)  # For ggplot, dplyr, and friends
+library(scales)     # For helpful scale functions like label_dollar()
+library(ggrepel)    # For non-overlapping labels
+```
+
+Next, bring in the data. We'll use the welfare data again.
+
+```{r}
+welfare_data <- read.csv("welfare_data.csv")
+```
+
+We're going to be making line graphs in this example where the first and last value are labels with the state's abbreviation and the value of the unemployment rate. While this will be for a line graph with time, the same principle can be used for other graphs.
+
+Next, for the purposes of this example, we'll make some changes using pipes.
+First name your new dataframe which I call welfare_data_south, then arrow, then old dataframe, then the pipe.
+Second, we're just going to keep some Southern states. If you look at the data, state_name corresponds to the state's abbreviation.
+You should do filter(), including state_name. Then do a pipe but with the word "in", so %in%. Follow this by c() with the state abbreviation in quotes, with each state separated by a column. Because we're going to change the data more, be sure to add a pipe to the end.
+Third, unemployment rate in the data is 0-100. We need to change it to be 0-1 to make labels (we've covered this in a previous video).
+Last, we need to make special labels for the first and last year. We will use the mutate function. This first one will start with label_first, which is just the name of the new column we'll make, followed by an equal sign.
+We then will use the ifelse function. If the condition is met before the first comma (year == 1980), then it will do what follows or else it will do what's after the last comma, in this case, NA which means do nothing. 
+We want to show the state's abbreviation with the unemployment rate. paste0() is a function that puts together text and numbers. We start with state_name since this is the abbreviation for the state. We then put a comma followed by ": " which tells it to put a colon and space. We then want the unemployment rate. Since it's a percent, we put label_percent(). If it were a dollar value, we could do label_dollar(). If you start typing label_, you should see some options pop up. Last, in parentheses, we put unemploy_scale which is the column we made before.
+We add a pipe to the end of the line and do it again for the last value. I called this new column label_last and put year == 2021 because that's the last year in the data.
+
+```{r}
+welfare_data_south <- welfare_data %>%
+  filter(state_name %in% c("FL", "TX", "GA", "MS", "SC", "AL")) %>%
+  mutate(unemploy_scale= Unemployment.rate/100 ) %>%
+  mutate(label_first = ifelse(year == 1980, paste0(state_name, ": ", label_percent()(unemploy_scale)), NA)) %>%
+  mutate(label_last = ifelse(year == 2021, paste0(state_name, ": ", label_percent()(unemploy_scale)), NA))
+```
+
+Next, we are going to make a line graph with a separate line by state. It's similar to previous line graphs, but add group=state_name and color=state_name. Again, you could group by other things instead in your data.
+
+```{r, fig.height=3, fig.width=6}
+ggplot(data=welfare_data_south,
+       mapping=aes(x=year, y=Unemployment.rate, group=state_name, color=state_name)) +
+      geom_line()
+```
+
+Now, we are going to try adding a label. To do so, we add a line with the geometry type of text, geom_text_repel(). Inside, we put the aesthetic (aes) we want, followed by label=state_name because we want to label using the state's abbreviation. Repel makes sure the labels aren't overlapping.
+We add guides(color="none") because we don't want the legend.
+
+```{r, fig.height=3, fig.width=6}
+ggplot(data=welfare_data_south,
+       mapping=aes(x=year, y=Unemployment.rate, group=state_name, color=state_name)) +
+      geom_line() +
+      geom_text_repel(aes(label = state_name)) +
+      guides(color="none")
+```
+
+It's pretty messy since we have so many states and observations. This is why we made those other labels earlier with mutate().
+
+Change the label to be those labels we made. You need geom_text_repel twice because we need one for the first value and one for the last.
+
+
+```{r, fig.height=3, fig.width=6}
+ggplot(data=welfare_data_south,
+       mapping=aes(x=year, y=Unemployment.rate, group=state_name, color=state_name)) +
+      geom_line() +
+      geom_text_repel(aes(label = label_first)) +
+      geom_text_repel(aes(label = label_last)) +
+      guides(color="none")
+```
+
+It's looking pretty good, but the labels overlap with the lines. We can move them within the geom_text_repel() areas. After the aes() section, add a comma.Then put direction = "y" which tells it to only adjust vertically. It will decide how much automatically. Then put nudge_x = ## but put a number instead of the ##. This will tell R to move it horizontally by that much. A negative value moves it to the left and positive to the right. I chose -3 and 3. Last, you need to set the seed to replicate.
+Last, I also labeled my y and x axes as we've learned before with ylab and xlab. I also made the lines thicker in the geom_line() area by adding linewidth=1.5.
+
+```{r, fig.height=3, fig.width=6}
+ggplot(data=welfare_data_south,
+       mapping=aes(x=year, y=Unemployment.rate, group=state_name, color=state_name)) +
+      geom_line(linewidth = 1.5) +
+      geom_text_repel(aes(label = label_first), direction = "y", nudge_x = -3, seed = 1234) +
+      geom_text_repel(aes(label = label_last), direction = "y", nudge_x = 3, seed = 1234) +
+      guides(color="none") +
+      ylab("Unemployment Rate") +
+      xlab("Year")
+```
+
+This looks pretty good! You can do the same with other groupings/variables or values in your plots.
+
+Last, we are going to learn annotations. Sometimes you just want to put text in a spot on the graph or highlight an area.
+We can do this with the annotate() function. After you type that inside the parentheses, you need to say what type of geometry. geom="text" says to put text. Once you add a comma, you need to say where on the x axis and where on the y axis it should be. Then you do label = "" Where you put the text you want to add in parentheses. I put Great Recession because that's what I want to highlight. Last, hjust=0 says to right-adjust the text.
+That adds text, but you can also highlight areas useind geom="rect" which draws a colored rectangle. For this, you need to set the bounds with xmin, xmax, ymin, and ymax. I put it for 2007-2010 for years and 0-15 for unemployment rate based on the previous graph. I want the rectangle to be red so said fill="red". I also want it to be transparent, so put alpha=0.25.
+
+
+```{r, fig.height=3, fig.width=6}
+ggplot(data=welfare_data_south,
+       mapping=aes(x=year, y=Unemployment.rate, group=state_name, color=state_name)) +
+      geom_line(linewidth = 1.5) +
+      geom_text_repel(aes(label = label_first), direction = "y", nudge_x = -3, seed = 1234) +
+      geom_text_repel(aes(label = label_last), direction = "y", nudge_x = 3, seed = 1234) +
+      guides(color="none") +
+      ylab("Unemployment Rate") +
+      xlab("Year") + 
+      annotate(geom = "text", x = 2010, y=14, label = "Great Recession", hjust=0) + 
+      annotate(geom="rect", xmin=2007, xmax=2010, ymin=0, ymax=15, fill="red", alpha=0.25)
+```

@@ -1,0 +1,20 @@
+ID,Variable,Description
+A,YEAR,Year
+B,STATE,State name
+C,fborn,estimated number of foreign born 
+D,Total_population,estimated total number of population
+E,highskillF,hish skilled foreign born
+F,bachelorF,foreignborn with bachelor degree
+G,collegeF,foreignborn with college degree
+H,hslessF,foreignborn with less then high school
+I,noeng,foreignborn not fluent English
+J,service,working in service industry
+K,construction,working in construction industry
+L,unemp,unemployed
+M,HHINCOME,Median Household income 
+N,fbornpct,foreignborn percentage: C/D
+O,collegepct,G/D
+P,noengpct,I/D
+Q,serviceepct,J/D
+R,constructionpct,K/D
+S,unemppct,L/D

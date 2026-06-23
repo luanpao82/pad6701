@@ -1,0 +1,71 @@
+---
+title: "Example 1"
+author: "Andrew Sullivan"
+output:
+  pdf_document: default
+  word_document: default
+  html_document: default
+---
+
+# Introduction
+
+Nonsense test UCF Go
+ 
+ - UK,
+ - UCF,
+ - SIUE
+
+# Methodology
+
+## Load and graph data
+
+We loaded the original data and filtered it so it only showed 1992:
+
+```{r load-libraries-data, message=FALSE, warning=FALSE}
+library(tidyverse)
+
+gapminder <- read_csv("gapminder.csv")
+
+gapminder_1992 <- gapminder %>% 
+  filter(year == 1992)
+
+```
+
+Now we make a graph
+
+```{r make-first-plot, fig.height=3, fig.width=6}
+ggplot(data = gapminder_1992,
+       mapping = aes(x = gdpPercap, y = lifeExp, color = continent)) +
+  geom_point()
+```
+
+# My first plots
+
+Import data:
+
+```{r import_cars , message=FALSE, warning=FALSE}
+cars <- read_csv("cars.csv")
+```
+
+Make a scatterplot:
+
+```{r scatterplot}
+ggplot(data = cars,
+       mapping = aes(x = displ, y = cty, color = drv)) +
+  geom_point()
+```
+
+Make a histogram
+
+```{r histogram, fig.height=3, fig.width=8}
+ggplot(data = cars,
+       mapping = aes(x = hwy)) +
+  facet_wrap(~drv) +
+  geom_histogram(binwidth = 1)
+```
+
+
+
+
+
+

@@ -1,0 +1,224 @@
+---
+title: "uncertainty"
+output: pdf_document
+---
+# Uncertainty
+In this example I'm going to show you how to make some graphs considering uncertainty.
+
+First, make sure you made a new R Project. I called mine uncertainty. Then put the atl_weather_2019.csv file into it.
+
+## Libraries
+Next, make sure your libraries you need are open. Insert a chunk below and open them. You should have tidyverse installed but probably not the others. If not, put the following two lines into the console manually and hit enter.
+
+install.packages("ggridges")
+install.packages("gghalves")
+lubridate is part of tidyverse, but you may need to open it too.
+
+```{r message=FALSE, warning=FALSE}
+library(tidyverse)
+library(lubridate)
+library(ggridges)
+library(gghalves)
+```
+
+## Load data
+Next we are going to load our data using our typical method. Let's call the dataframe weather_atl_raw.
+We're also going to add a couple of columns (variables) that we will use for graphing. To do so, we need to make a new dataframe, weather_atl. After piping with %>%, we will use the mutate command which let's us change our data. lubridate let's us change time into actually meaningful things like Month or Day. Because the time format is setup in the way it is in the time variable, it will do so automatically. We just have to say we want it to tell us the day and time.
+
+```{r message=FALSE, warning=FALSE}
+weather_atl_raw <- read_csv("atl_weather_2019.csv")
+
+weather_atl <- weather_atl_raw %>% 
+  mutate(Month = month(time, label = TRUE, abbr = FALSE),
+         Day = wday(time, label = TRUE, abbr = FALSE))
+```
+
+# Histograms
+## Mediocre histogram
+Now we will start graphing. Our data are about the weather. Let's see the distribution of the wind speed.
+We've covered how to make histograms before. We use ggplot and say which data we want, weather_atl. Again, that's the dataframe we made. We then need to say how to map the data with mapping=aes(). Since a histogram automatically defines the y axis with count, we just need to say the x variable. The variable in our data is windSpeed.
+Next, after putting a + sign, we need to tell ggplot to do a histogram. We want the bin width to be 1. That way it'll show the number of events where the wind speed was each value. color="white" Says to put a little space between each bar that is white. If you would've put limegreen, it'd make it limegreen (you can test that out) or you can try other colors.
+
+```{r fig.height=3, fig.width=5, message=FALSE, warning=FALSE}
+ggplot(data=weather_atl, mapping=aes(x = windSpeed)) +
+  geom_histogram(binwidth = 1, color = "white")
+```
+
+It looks pretty good, but right now the bins are starting at the halfway mark. E.g., "3" is really any event with a value between 2.5-3.5. As humans, we usually like whole numbers, so can adjust that using "boundary." 
+## Nicer histogram
+Also, instead of labels at 3, 6, 9, and 12 on the x-axis, you can self-define when the labels are using scale_x_continuous. You need to put a + sign after the geom_histogram() section. Within scale_x_continuous(), you start with "breaks" followed by = seq(). Within seq(), you put first where you want it to start, where you want it to end, followed by "by=n" where n is how many numbers between each label. With 1, it'll show every whole number. If you put 2, it'd be every other number. Again, you can play around with this some.
+
+Again, while these changes aren't strictly necessary, it can help the graph more readily interpretable and get your message across.
+
+```{r fig.height=3, fig.width=5, message=FALSE, warning=FALSE}
+ggplot(data=weather_atl, mapping=aes(x = windSpeed)) +
+  geom_histogram(binwidth = 1, color = "white", boundary = 1) +
+  scale_x_continuous(breaks = seq(0, 12, by=1))
+```
+
+## Difficult to read histogram 
+Next, we are going to show the distribution by month. E.g., maybe all the observations with high wind speeds are from spring. Coloring observations in each bar by month can help show this. To do this, you will put ", fill=F" right after defining your x variable, where F is what variable you want to fill be. We made the one that is Month to show month so will use that.
+
+```{r fig.height=3, fig.width=5, message=FALSE, warning=FALSE}
+ggplot(data=weather_atl, mapping=aes(x = windSpeed, fill=Month)) +
+  geom_histogram(binwidth = 1, color = "white", boundary = 1) +
+  scale_x_continuous(breaks = seq(0, 12, by=1))
+```
+As predicted, it seems spring month (purple and blue) tend to have higher wind speeds. But it's still a little difficult to interpret. 
+
+## Nice histogram by month
+Instead, let's make a colored histogram for each month. We did this once before with the mpg data using the command facet_wrap. Adding the "guides(fill = "none")" line stops a legend being made that shows what color refers to. Having that legend would be redundant and take up space since we already can see each month is a different color.
+Remember to add a + sign after each of these lines except the last. 
+
+```{r fig.height=3, fig.width=6, message=FALSE, warning=FALSE}
+ggplot(data=weather_atl, mapping=aes(x = windSpeed, fill=Month)) +
+  geom_histogram(binwidth = 1, color = "white", boundary = 1) +
+  scale_x_continuous(breaks = seq(0, 12, by=1)) +
+  guides(fill = "none") +
+  facet_wrap(vars(Month))
+```
+We can see more easily from this the distribution of wind speeds by month.
+
+# Density Plots
+## Decent density plot
+The next type of graph will be density plots. They're similar to histograms but more smooth and sometimes more visually appealing. Also, the y-axis will be the percent of observations with each value instead of count.
+The code is similar except we put geom_density instead of geom_histogram. We also will choose the color for the outline (grey20) and fill (grey50). The higher the number after "grey" (between 0-100), the lighter it will be.
+
+```{r fig.height=3, fig.width=5, message=FALSE, warning=FALSE}
+ggplot(data = weather_atl, mapping = aes(x = windSpeed)) +
+  geom_density(color = "grey20", fill = "grey50")
+```
+The distribution, as expected, is similar to the histogram. Note that you can change the x-axis labeling too the same way as before, although I didn't.
+
+## Smaller badnwidth density plot
+However, we think there may be more variation. Let's make the density plot show more specific values. To do so, we will make the bandwidth (bw) 0.1 instead of the default. 
+
+```{r fig.height=3, fig.width=5, message=FALSE, warning=FALSE}
+ggplot(weather_atl, aes(x = windSpeed)) +
+  geom_density(color = "grey20", fill = "grey50",
+               bw = 0.1)
+```
+
+## Density plot with fills by month
+Next, we are going to make a graph you should probably never make by making 12 separate density plots overlayed on one another, one for each month. Each will be a different color. We use the fill option like before.
+To sort of see each, we can change the transparency. In the geom_density() parentheses, put alpha = 0.5.A lower number (between 0 and 1) will make it more transparent.
+
+```{r fig.height=3, fig.width=5, message=FALSE, warning=FALSE}
+ggplot(weather_atl, aes(x = windSpeed, fill = Month)) +
+  geom_density(alpha = 0.5)
+```
+
+## Separate graph by month
+It's pretty difficult to tell anything. So instead, let's do like we did before and make a separate graph for each month. It's the same additions as before.
+
+```{r fig.height=3, fig.width=5, message=FALSE, warning=FALSE}
+ggplot(weather_atl, aes(x = windSpeed, fill = Month)) +
+  geom_density(alpha = 0.5) +
+  guides(fill = "none") +
+  facet_wrap(vars(Month))
+```
+Much nicer! 
+
+## Density Ridges - A different line for each density plot
+Or instead we could have a different line. Depending on your data, either the previous or this could be good. The key is that you can tell the information from it. To make them separate lines instead of plots, you define a y-axis and fct_rev option within the aes() area. Additionally, the plot type is geom_density_ridges() instead of just geom_density().
+
+```{r fig.height=3, fig.width=5, message=FALSE, warning=FALSE}
+ggplot(weather_atl, aes(x = windSpeed, y = fct_rev(Month), fill = Month)) +
+  geom_density_ridges() +
+  guides(fill = "none")
+```
+
+## Density Ridges - Adding the median
+Let's say we want to add the line which is the median for each month (think back to the summary statistics readings). Within the geom_density_ridges() area, you put TRUE for quantile_lines and how many you want to split it into. E.g., if you wanted lines for the 25th, 50th, and 75th percentiles, after quantiles you would put 4 instead of 2.
+
+```{r fig.height=3, fig.width=5, message=FALSE, warning=FALSE}
+ggplot(weather_atl, aes(x = windSpeed, y = fct_rev(Month), fill = Month)) +
+  geom_density_ridges(quantile_lines= TRUE, quantiles = 2) +
+  guides(fill = "none")
+```
+From this, we can easily see the median wind speed for each month. We can also see the variation. E.g., even the December has a high median wind speed, there's a lot of variation.
+
+## Density Ridges - Temperature
+One reason we are using R instead of something like Excel is the reproducibility. We're able to quickly make other, similar graphs. Let's say I want another one for temperature. I just have to change my x=VAR to the temperature variable, temperatureHigh, which is the high temperature for the day. 
+```{r fig.height=3, fig.width=5, message=FALSE, warning=FALSE}
+ggplot(weather_atl, aes(x = temperatureHigh, y = fct_rev(Month), fill = Month)) +
+  geom_density_ridges(quantile_lines= TRUE, quantiles = 2) +
+  guides(fill = "none")
+```
+
+## Coloring by the variable
+We can also color by other variables. Let's say we want to color by the high temperature itself. We add a line that has scale_fill_viridis_c(option = "turbo"). Turbo is a color scheme (can see more here https://jmsallan.netlify.app/blog/the-viridis-palettes/). 
+We also need to change the fill from Month to be after_stat(x). This essentially says to color the value by the x variable. scale_fill_viridis_c() says the scale to color it by.
+Last, to make the graph extra good, let's label our variables like before using labs.
+```{r fig.height=3, fig.width=5, message=FALSE, warning=FALSE}
+ggplot(weather_atl, aes(x = temperatureHigh, y = fct_rev(Month), fill = after_stat(x))) +
+  geom_density_ridges_gradient(quantile_lines = TRUE, quantiles = 2) +
+  scale_fill_viridis_c(option = "turbo") +
+  labs(x = "High temperature", y = "Month", fill = "Temperature")
+```
+This is a pretty nice graph! It shows the distribution of the temperature by month including the median and a nice shading by the temperature.
+
+# Box, Violin, and Rain Cloud Plots
+Last, we can use similar types of plots to show uncertainty.
+
+## Box Plot
+We can start with a box plot. This is a popular type that will show the median, 25th to 75ht percentiles (the box itself), and outliers. Instead of filling colors by month, let's fill by day.
+Additionally, our plot type is geom_boxplot()
+```{r fig.height=3, fig.width=5, message=FALSE, warning=FALSE}
+ggplot(weather_atl,
+       aes(y = temperatureHigh, fill = Day)) +
+  geom_boxplot()
+```
+Here we can see the median temperature by daya and if there's an outlier. There aren't any as they would show up as a dot. A reminder too that the fill is technically optional. If you want a boxplot for all days together, just get rid of fill = Day.
+
+## Violin plot
+A similar type is a violin plot that shows the full distribution by value. This can be good if there's more variation.
+The command is extremely similar except it's geom_violin() instead and we need to set the x variable.
+```{r fig.height=3, fig.width=7, message=FALSE, warning=FALSE}
+ggplot(weather_atl,
+       aes(y = temperatureHigh, x = Day)) +
+  geom_violin()
+```
+
+## Violin plot with markers for values and mean
+We can also add a marker showing the specific distribution within the violin and the average. 
+We can also show the distribution of observations by adding a geom_point() graph to this graph. Within it, we set the size and then where there should go with position and jitter. If that's not there, they're all lines up and it looks a little weird.
+```{r fig.height=3, fig.width=7, message=FALSE, warning=FALSE}
+ggplot(weather_atl,
+       aes(y = temperatureHigh, x = Day)) +
+  geom_violin() +
+  stat_summary(geom = "point", fun = "mean", size = 3, color = "black") +
+  geom_point(size = 0.5, position = position_jitter(width = 0.1)) +
+  guides(fill = "none")
+```
+Here we can see a big point for the average (doesn't seem to change by day of the week which makes sense) and the distribution of values within the violin plot.
+
+## Half-Box Plot
+These graphs can start getting crowded, so we can graph a half-box plot or half-violin plot. Here we split the graph into half. We first define our x and y variables within aes() like normal. 
+We then do geom_half_point to say to graph the distribution of values. We want it to be on the left-side of the graph, so put side = "l".
+We want the right side to be a box plot, so use geom_half_boxplot. You could make it a violin plot instead with geom_half_violin()
+```{r fig.height=3, fig.width=7, message=FALSE, warning=FALSE}
+ggplot(weather_atl,
+       aes(x = fct_rev(Day), y = temperatureHigh)) +
+  geom_half_point(aes(color = Day), side = "l", size = 0.5) +
+  geom_half_boxplot(aes(fill = Day), side = "r") +
+  guides(color = "none", fill = "none") + 
+  labs(x="Day", y="High Temperature")
+```
+
+## Rain Cloud
+Last, instead of vertical, if we flip it to be horizontal then it's called a rain cloud plot.
+We're going to do a half boxplot and point plot on the left, similar to before. nudge within the boxplot() area says how fat the bar should be.
+A half violin will be on the right.
+What actually flips the axes is the "coord_flip()" option at the end. If you get rid of that then it stays vertical.
+```{r fig.height=5, fig.width=7, message=FALSE, warning=FALSE}
+ggplot(weather_atl,
+       aes(x = fct_rev(Day), y = temperatureHigh)) +
+  geom_half_boxplot(aes(fill = Day), side = "l", width = 0.5, nudge = 0.1) +
+  geom_half_point(aes(color = Day), side = "l", size = 0.5) +
+  geom_half_violin(aes(fill = Day), side = "r") +
+  guides(color = "none", fill = "none") + 
+  coord_flip()
+```
+
+

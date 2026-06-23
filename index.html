@@ -1,0 +1,384 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PAD 6701 – Analytical Techniques for Public Administration</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,700;1,9..40,400&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#FAFAF7;--text:#1C1917;--accent:#FFC904;--accent-dk:#D4A900;--accent-soft:rgba(255,201,4,.1);
+  --muted:#78716C;--border:#E7E5E4;--surface:#FFF;--surface-alt:#F5F5F0;
+  --nav-bg:#1C1917;--nav-text:#FAFAF7;
+  --success:#16A34A;--info:#2563EB;--danger:#DC2626;
+  --font:'DM Sans',system-ui,sans-serif;--mono:'DM Mono',monospace;
+  --w:760px;--sidebar:260px;
+  --xs:4px;--sm:8px;--md:16px;--lg:24px;--xl:32px;--2xl:48px;--3xl:64px;
+  --r:8px;--r-lg:12px;
+  --shadow-sm:0 1px 2px rgba(0,0,0,.06);
+  --shadow:0 1px 3px rgba(0,0,0,.08),0 4px 12px rgba(0,0,0,.04);
+  --shadow-md:0 2px 8px rgba(0,0,0,.08),0 8px 24px rgba(0,0,0,.06);
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--font);font-size:17px;line-height:1.7;color:var(--text);background:var(--bg)}
+.brand-bar{height:4px;background:linear-gradient(90deg,var(--accent) 0%,#FFD54F 50%,var(--accent) 100%);position:fixed;top:0;left:0;right:0;z-index:200}
+
+/* Sidebar */
+.sidebar{
+  width:var(--sidebar);background:var(--nav-bg);color:var(--nav-text);
+  position:fixed;top:4px;left:0;bottom:0;overflow-y:auto;
+  padding:var(--lg) 0 var(--xl);z-index:100;
+  scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.15) transparent;
+}
+.sidebar::-webkit-scrollbar{width:5px}
+.sidebar::-webkit-scrollbar-thumb{background:rgba(255,255,255,.15);border-radius:3px}
+.sb-brand{font-family:var(--mono);font-size:13px;font-weight:500;letter-spacing:.05em;padding:0 var(--lg);margin-bottom:2px;color:var(--accent)}
+.sb-title{font-size:16px;font-weight:700;padding:0 var(--lg);margin-bottom:var(--md);line-height:1.35}
+.sb-section{font-family:var(--mono);font-size:11px;font-weight:500;letter-spacing:.08em;text-transform:uppercase;color:rgba(250,250,247,.3);padding:var(--lg) var(--lg) var(--sm);border-top:1px solid rgba(255,255,255,.06);margin-top:var(--sm)}
+.sb-section:first-of-type{border-top:none;margin-top:0}
+.sidebar a{display:flex;align-items:baseline;gap:4px;padding:8px var(--lg);color:rgba(250,250,247,.6);text-decoration:none;font-size:13.5px;line-height:1.4;border-left:3px solid transparent;transition:all .15s ease}
+.sidebar a:hover{background:rgba(255,255,255,.06);color:var(--nav-text);border-left-color:rgba(255,201,4,.3)}
+.sidebar a.active{background:rgba(255,201,4,.08);color:var(--accent);border-left-color:var(--accent);font-weight:500}
+.sidebar .wk{font-family:var(--mono);font-size:11px;color:rgba(250,250,247,.3);min-width:18px;flex-shrink:0}
+.sidebar a.active .wk{color:rgba(255,201,4,.5)}
+.sidebar .pts{font-family:var(--mono);font-size:10px;color:rgba(250,250,247,.25);margin-left:auto;flex-shrink:0;letter-spacing:.03em}
+.sidebar a.active .pts{color:rgba(255,201,4,.4)}
+
+/* Mobile toggle */
+.menu-toggle{display:none;position:fixed;top:12px;left:12px;z-index:300;background:var(--nav-bg);color:var(--accent);border:none;border-radius:var(--r);padding:8px 14px;font-family:var(--mono);font-size:14px;cursor:pointer;box-shadow:var(--shadow-md)}
+
+/* Main */
+.main{margin-left:var(--sidebar);padding:var(--3xl) var(--2xl) var(--3xl)}
+.content{max-width:var(--w);margin:0 auto}
+
+/* Hero */
+.hero{background:var(--nav-bg);color:var(--nav-text);margin:calc(-1 * var(--3xl)) calc(-1 * var(--2xl)) var(--2xl);padding:var(--3xl) var(--2xl)}
+.hero .content{max-width:var(--w)}
+.hero .badge{background:rgba(255,201,4,.2);color:var(--accent);border:1px solid rgba(255,201,4,.25)}
+.hero .badge-muted{background:rgba(255,255,255,.1);color:rgba(250,250,247,.7);border:1px solid rgba(255,255,255,.1)}
+.hero h1{color:var(--nav-text);font-size:44px;line-height:1.1;margin-top:var(--md);margin-bottom:var(--sm);letter-spacing:-.03em}
+.hero .subtitle{font-size:18px;color:rgba(250,250,247,.5);margin-bottom:0;font-weight:400}
+
+/* Typography */
+h1{font-size:40px;line-height:1.15;font-weight:700;letter-spacing:-.02em;margin-bottom:var(--sm)}
+h2{font-size:22px;font-weight:700;margin-top:var(--3xl);margin-bottom:var(--lg);padding-left:var(--md);border-left:4px solid var(--accent);line-height:1.3}
+h3{font-size:18px;font-weight:700;margin-top:var(--xl);margin-bottom:var(--sm);color:var(--text)}
+h4{font-size:16px;font-weight:700;margin-top:var(--lg);margin-bottom:var(--xs)}
+p{margin-bottom:var(--md)}
+ul,ol{margin-bottom:var(--md);padding-left:var(--lg)}
+li{margin-bottom:6px}
+li::marker{color:var(--muted)}
+a{color:var(--text);text-decoration:underline;text-decoration-color:rgba(255,201,4,.5);text-underline-offset:3px;transition:text-decoration-color .15s}
+a:hover{text-decoration-color:var(--accent);color:var(--text)}
+strong{font-weight:700}
+em{font-style:italic}
+hr{border:none;border-top:1px solid var(--border);margin:var(--2xl) 0}
+
+/* Key facts card */
+.facts{display:grid;grid-template-columns:1fr 1fr 1fr;gap:0;background:var(--surface);border:1px solid var(--border);border-radius:var(--r-lg);overflow:hidden;margin:var(--xl) 0;box-shadow:var(--shadow)}
+.fact{padding:var(--md) var(--lg);border-bottom:1px solid var(--border);border-right:1px solid var(--border)}
+.fact:nth-child(3n){border-right:none}
+.fact:nth-last-child(-n+3){border-bottom:none}
+.fact-label{font-family:var(--mono);font-size:11px;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);margin-bottom:2px}
+.fact-value{font-size:15px;font-weight:500}
+
+/* Tables */
+table{width:100%;border-collapse:separate;border-spacing:0;margin-bottom:var(--lg);font-size:15px;border:1px solid var(--border);border-radius:var(--r);overflow:hidden;box-shadow:var(--shadow-sm)}
+thead{background:var(--nav-bg);color:var(--nav-text)}
+th{font-family:var(--mono);font-size:12px;font-weight:500;letter-spacing:.05em;text-transform:uppercase;text-align:left;padding:10px var(--md)}
+td{padding:10px var(--md);border-bottom:1px solid var(--border);vertical-align:top;background:var(--surface)}
+tbody tr:last-child td{border-bottom:none}
+tbody tr:nth-child(even) td{background:var(--surface-alt)}
+tbody tr:hover td{background:var(--accent-soft)}
+.schedule-table td:first-child{font-family:var(--mono);font-size:14px;white-space:nowrap;text-align:center}
+.schedule-table td:first-child a{color:var(--text);font-weight:700;text-decoration-color:var(--accent)}
+.pts-col{font-family:var(--mono);text-align:center;font-weight:500}
+tr.highlight td{background:rgba(255,201,4,.08);border-left:4px solid var(--accent)}
+tr.break-row td{background:var(--surface-alt);color:var(--muted);font-style:italic}
+tfoot td{background:var(--surface-alt);font-weight:700}
+
+/* Cards */
+.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:var(--lg);margin-bottom:var(--lg);box-shadow:var(--shadow-sm);transition:box-shadow .15s}
+.card:hover{box-shadow:var(--shadow)}
+.card-accent{border-left:4px solid var(--accent);background:linear-gradient(135deg,rgba(255,201,4,.03) 0%,var(--surface) 100%)}
+
+/* Badge */
+.badge{display:inline-block;font-family:var(--mono);font-size:11px;font-weight:500;letter-spacing:.04em;text-transform:uppercase;padding:3px 10px;border-radius:4px;background:var(--border);color:var(--muted)}
+.badge-gold{background:rgba(255,201,4,.2);color:#7C5E00;font-weight:500}
+.badge-dark{background:var(--nav-bg);color:var(--nav-text)}
+.tag{display:inline-block;font-family:var(--mono);font-size:10px;font-weight:500;letter-spacing:.03em;padding:1px 6px;border-radius:3px}
+.tag-de{background:rgba(37,99,235,.12);color:#1D4ED8}
+.tag-gp{background:rgba(255,201,4,.22);color:#7C5E00}
+
+/* Books */
+.book{display:flex;gap:var(--md);background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:var(--md);margin-bottom:var(--md);box-shadow:var(--shadow-sm)}
+.book .cover{width:6px;flex-shrink:0;border-radius:3px;background:var(--accent)}
+.book .meta{font-size:14px}
+.book .bk-title{font-weight:700;font-size:16px;margin-bottom:2px}
+.book .bk-sub{color:var(--muted);font-size:13.5px}
+
+/* Two-column assessment */
+.assess{display:grid;grid-template-columns:1fr 1fr;gap:var(--md);margin:var(--lg) 0}
+.assess .a-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--r-lg);padding:var(--lg);box-shadow:var(--shadow-sm);border-top:4px solid var(--accent)}
+.assess .a-pct{font-family:var(--mono);font-size:34px;font-weight:700;line-height:1;margin-bottom:var(--xs)}
+.assess .a-name{font-weight:700;font-size:16px;margin-bottom:var(--xs)}
+.assess .a-desc{font-size:14px;color:var(--muted)}
+
+/* Grade grid */
+.grade-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:var(--sm)}
+.grade-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:var(--sm) var(--md);text-align:center;box-shadow:var(--shadow-sm);transition:transform .1s,box-shadow .1s}
+.grade-card:hover{transform:translateY(-1px);box-shadow:var(--shadow)}
+.grade-card .letter{font-size:20px;font-weight:700;line-height:1.3}
+.grade-card .range{font-family:var(--mono);font-size:12px;color:var(--muted)}
+
+/* Competency table */
+.comp-table td:first-child{font-weight:600;width:42%}
+
+/* Details / collapsible */
+details{margin-bottom:var(--md);border:1px solid var(--border);border-radius:var(--r);overflow:hidden;box-shadow:var(--shadow-sm)}
+summary{padding:var(--sm) var(--md);font-weight:600;cursor:pointer;background:var(--surface);font-size:15px;list-style:none;display:flex;align-items:center;gap:var(--sm);transition:background .1s}
+summary:hover{background:var(--surface-alt)}
+summary::before{content:'▸';font-family:var(--mono);color:var(--accent);font-size:14px;transition:transform .15s}
+details[open] summary::before{transform:rotate(90deg)}
+details>div{padding:var(--lg);font-size:15px;border-top:1px solid var(--border);background:var(--surface-alt)}
+
+/* Download button */
+.dl-btn{display:inline-block;margin:var(--md) 0 var(--xl);padding:10px 24px;background:var(--nav-bg);color:var(--nav-text);font-family:var(--mono);font-size:14px;font-weight:500;letter-spacing:.03em;text-decoration:none;border-radius:var(--r);box-shadow:var(--shadow);transition:background .15s,transform .1s}
+.dl-btn:hover{background:#333;color:var(--nav-text);transform:translateY(-1px);box-shadow:var(--shadow-md)}
+.dl-btn::before{content:'↓ ';font-size:16px}
+
+/* Footer */
+footer{margin-left:var(--sidebar);padding:var(--xl) var(--2xl);border-top:2px solid var(--accent);font-family:var(--mono);font-size:13px;color:var(--muted);text-align:center;background:var(--surface-alt)}
+
+/* Responsive */
+@media(max-width:900px){
+  .sidebar{transform:translateX(-100%);transition:transform .25s ease}
+  .sidebar.open{transform:translateX(0)}
+  .menu-toggle{display:block}
+  .main{margin-left:0;padding:var(--2xl) var(--lg)}
+  .hero{margin:calc(-1 * var(--2xl)) calc(-1 * var(--lg)) var(--xl);padding:var(--2xl) var(--lg)}
+  .hero h1{font-size:32px}
+  footer{margin-left:0}
+  .facts{grid-template-columns:1fr 1fr}
+  .fact:nth-child(2n){border-right:none}
+  .fact:nth-child(3n){border-right:1px solid var(--border)}
+  .assess{grid-template-columns:1fr}
+  .grade-grid{grid-template-columns:repeat(3,1fr)}
+}
+</style>
+</head>
+<body>
+<div class="brand-bar"></div>
+<button class="menu-toggle" onclick="document.querySelector('.sidebar').classList.toggle('open')" aria-label="Toggle menu">☰ Menu</button>
+
+<nav class="sidebar">
+  <div class="sb-brand">PAD 6701</div>
+  <div class="sb-title">Analytical Techniques for Public Administration</div>
+
+  <div class="sb-section">Course</div>
+  <a href="#top" class="active">Overview</a>
+  <a href="#materials">Course Materials</a>
+  <a href="#schedule">Schedule</a>
+  <a href="#assessment">Assessment</a>
+  <a href="#grading">Grading Scale</a>
+  <a href="#outcomes">Learning Outcomes</a>
+  <a href="#policies">Policies</a>
+
+  <div class="sb-section">Modules</div>
+  <a href="module01.html"><span class="wk">01</span> Intro to Data &amp; Project <span class="pts">DE1</span></a>
+  <a href="module02.html"><span class="wk">02</span> Data Management <span class="pts">DE2</span></a>
+  <a href="module03.html"><span class="wk">03</span> Descriptive Statistics <span class="pts">DE3</span></a>
+  <a href="module04.html"><span class="wk">04</span> Viz – Mapping Data <span class="pts">GP1</span></a>
+  <a href="module05.html"><span class="wk">05</span> Viz – Amounts &amp; Proportions <span class="pts">DE4</span></a>
+  <a href="module06.html"><span class="wk">06</span> Viz – Uncertainty <span class="pts">GP2</span></a>
+  <a href="module07.html"><span class="wk">07</span> Simple Regression</a>
+  <a href="module08.html"><span class="wk">08</span> Viz – Relationships <span class="pts">GP3</span></a>
+  <a href="module09.html"><span class="wk">09</span> Data Science &amp; QA/QC <span class="pts">DE5</span></a>
+  <a href="module10.html"><span class="wk">10</span> Multiple Regression <span class="pts">GA1</span></a>
+  <a href="module11.html"><span class="wk">11</span> Viz – Comparisons <span class="pts">DE6</span></a>
+  <a href="module12.html"><span class="wk">12</span> Data-Driven Decisions</a>
+  <a href="module13.html"><span class="wk">13</span> Buffer Week <span class="pts">GA2</span></a>
+  <a href="module14.html"><span class="wk">14</span> Summary <span class="pts">Final</span></a>
+</nav>
+
+<main class="main" id="top">
+
+<div class="hero">
+<div class="content">
+  <span class="badge">Fall 2025</span> <span class="badge badge-muted">Online (WW)</span> <span class="badge badge-muted">Sec 0W61</span>
+  <h1>Analytical Techniques for Public Administration</h1>
+  <p class="subtitle">PAD 6701 &middot; School of Public Administration &middot; Applied Quantitative Methods</p>
+</div>
+</div>
+
+<div class="content">
+
+<div class="facts">
+  <div class="fact"><div class="fact-label">Instructor</div><div class="fact-value">Dr. Seongho An</div></div>
+  <div class="fact"><div class="fact-label">Email</div><div class="fact-value">seongho.an@ucf.edu</div></div>
+  <div class="fact"><div class="fact-label">Office</div><div class="fact-value">DPAC 448D</div></div>
+  <div class="fact"><div class="fact-label">Office Hours</div><div class="fact-value">By appointment (Zoom / in-person)</div></div>
+  <div class="fact"><div class="fact-label">Format</div><div class="fact-value">Fully Online (Webcourses)</div></div>
+  <div class="fact"><div class="fact-label">Credit Hours</div><div class="fact-value">3.00 &middot; Prereq: PAD 6700</div></div>
+</div>
+
+<a href="PAD6701_Syllabus_Fall2025.pdf" class="dl-btn" download>Download Syllabus (PDF)</a>
+
+<h2>About This Course</h2>
+<p><strong>Analytical Techniques for Public Administration is a course in applied quantitative methods.</strong> It is a foundation course that provides an overview of statistical and data science methods, with hands-on application to managerial decision-making in the public sector.</p>
+<p>Understanding quantitative analysis and being able to work with data are important competencies of professionalism in public policy and administration. Course topics include data collection and measurement, descriptive statistics, hypothesis testing, regression analysis, data management fundamentals, and data visualization applied to problems of public administration.</p>
+
+<div class="card card-accent">
+  <h4 style="margin-top:0">Learn by Doing With Data</h4>
+  <p style="margin-bottom:0">This is a hands-on, applied course. You will work directly with real public-sector datasets in <strong>Excel</strong> (with optional extensions in <strong>R</strong>), moving from raw data through cleaning, analysis, and visualization. A semester-long <strong>group project</strong> lets you apply each new concept to a research question of your own, while short <strong>data exercises</strong> build your technical skills one week at a time.</p>
+</div>
+
+<h2 id="materials">Course Materials</h2>
+<h3>Required Textbooks</h3>
+<div class="book">
+  <div class="cover"></div>
+  <div class="meta">
+    <div class="bk-title">Statistics Applied With Excel: Data Analysis is (Not) an Art</div>
+    <div class="bk-sub">Franz Kronthaler &middot; Springer, 2023 &middot; ISBN 9783662643181</div>
+  </div>
+</div>
+<div class="book">
+  <div class="cover"></div>
+  <div class="meta">
+    <div class="bk-title">Essential Statistics for Public Managers and Policy Analysts</div>
+    <div class="bk-sub">Evan Berman &amp; Xiaohu Wang &middot; CQ Press, 4th ed., 2016 &middot; ISBN 9781506364292</div>
+  </div>
+</div>
+
+<h3>Free Online Resources</h3>
+<ul>
+  <li><a href="https://mdsr-book.github.io/mdsr2e/" target="_blank">Modern Data Science with R</a> — Baumer, Kaplan &amp; Horton</li>
+  <li><a href="https://clauswilke.com/dataviz/" target="_blank">Fundamentals of Data Visualization</a> — Claus O. Wilke</li>
+  <li><a href="https://socviz.co/" target="_blank">Data Visualization: A Practical Introduction</a> — Kieran Healy</li>
+  <li><a href="https://r4ds.had.co.nz/index.html" target="_blank">R for Data Science</a> — Wickham, Çetinkaya-Rundel &amp; Grolemund</li>
+  <li><a href="https://www.w3schools.com/EXCEL/index.php" target="_blank">W3Schools — Excel Tutorial</a></li>
+</ul>
+
+<h2 id="schedule">Course Schedule</h2>
+<p>The course is organized into 14 modules. <span class="tag tag-de">DE</span> marks a Data Exercise; <span class="tag tag-gp">GP</span> marks a Group Project milestone.</p>
+<table class="schedule-table">
+  <thead><tr><th>Mod</th><th>Topic</th><th>Due</th></tr></thead>
+  <tbody>
+    <tr id="m1"><td><a href="module01.html">1</a></td><td>Introduction to Data &amp; the Class Project</td><td>Introduction Post &middot; <span class="tag tag-de">Data Exercise 1</span></td></tr>
+    <tr id="m2"><td><a href="module02.html">2</a></td><td>Data Management — Sources, Collection &amp; Cleaning</td><td><span class="tag tag-de">Data Exercise 2</span></td></tr>
+    <tr id="m3"><td><a href="module03.html">3</a></td><td>Descriptive Statistics</td><td><span class="tag tag-de">Data Exercise 3</span></td></tr>
+    <tr id="m4"><td><a href="module04.html">4</a></td><td>Data Visualization — Mapping Data to Graphics</td><td><span class="tag tag-gp">Group Project: Data Management #1</span></td></tr>
+    <tr id="m5"><td><a href="module05.html">5</a></td><td>Data Visualization — Amounts &amp; Proportions</td><td><span class="tag tag-de">Data Exercise 4</span></td></tr>
+    <tr id="m6"><td><a href="module06.html">6</a></td><td>Data Visualization — Uncertainty</td><td><span class="tag tag-gp">Group Project: Data Management #2</span></td></tr>
+    <tr id="m7"><td><a href="module07.html">7</a></td><td>Analysis — Simple Regression</td><td>—</td></tr>
+    <tr id="m8"><td><a href="module08.html">8</a></td><td>Data Visualization — Relationships</td><td><span class="tag tag-gp">Group Project: Data Management #3</span></td></tr>
+    <tr id="m9"><td><a href="module09.html">9</a></td><td>Data Science &amp; Quality Assurance / Control (QA/QC)</td><td><span class="tag tag-de">Data Exercise 5</span></td></tr>
+    <tr id="m10"><td><a href="module10.html">10</a></td><td>Analysis — Multiple Regression</td><td><span class="tag tag-gp">Group Project: Graphic Analysis #1</span></td></tr>
+    <tr id="m11"><td><a href="module11.html">11</a></td><td>Data Visualization — Comparisons &amp; Annotations</td><td><span class="tag tag-de">Data Exercise 6</span></td></tr>
+    <tr id="m12"><td><a href="module12.html">12</a></td><td>Data-Driven Decision Making</td><td>—</td></tr>
+    <tr id="m13" class="break-row"><td><a href="module13.html">13</a></td><td>Buffer Week</td><td><span class="tag tag-gp">Group Project: Graphic Analysis #2</span></td></tr>
+    <tr id="m14" class="highlight"><td><a href="module14.html">14</a></td><td>Summary</td><td><span class="tag tag-gp">Final Report</span> &middot; Peer Evaluation</td></tr>
+  </tbody>
+</table>
+
+<h2 id="assessment">Assessment</h2>
+<div class="assess">
+  <div class="a-card">
+    <div class="a-pct">55%</div>
+    <div class="a-name">Data Exercises</div>
+    <div class="a-desc">Six short, low-stakes exercises (one due most weeks) that build your technical skills and often feed directly into the group project.</div>
+  </div>
+  <div class="a-card">
+    <div class="a-pct">45%</div>
+    <div class="a-name">Group Project</div>
+    <div class="a-desc">A semester-long team project answering a research question with data — broken into data-management and graphic-analysis milestones, a final report, and a peer evaluation.</div>
+  </div>
+</div>
+<p style="font-size:14px;color:var(--muted)"><strong>Late policy:</strong> Assignments have a 24-hour grace period, after which a 0.5-point deduction applies per day. <strong>Grade dissemination:</strong> grades are returned within one week of the deadline.</p>
+
+<h2 id="grading">Grading Scale</h2>
+<div class="grade-grid">
+  <div class="grade-card"><div class="letter">A</div><div class="range">94–100</div></div>
+  <div class="grade-card"><div class="letter">A−</div><div class="range">90–93</div></div>
+  <div class="grade-card"><div class="letter">B+</div><div class="range">87–89</div></div>
+  <div class="grade-card"><div class="letter">B</div><div class="range">84–86</div></div>
+  <div class="grade-card"><div class="letter">B−</div><div class="range">80–83</div></div>
+  <div class="grade-card"><div class="letter">C+</div><div class="range">77–79</div></div>
+  <div class="grade-card"><div class="letter">C</div><div class="range">74–76</div></div>
+  <div class="grade-card"><div class="letter">C−</div><div class="range">70–73</div></div>
+  <div class="grade-card"><div class="letter">D+</div><div class="range">67–69</div></div>
+  <div class="grade-card"><div class="letter">D</div><div class="range">64–66</div></div>
+  <div class="grade-card"><div class="letter">D−</div><div class="range">61–63</div></div>
+  <div class="grade-card"><div class="letter">F</div><div class="range">0–60</div></div>
+</div>
+
+<h2 id="outcomes">Student Learning Outcomes</h2>
+<p>After successfully completing this course, students will be able to:</p>
+<ul>
+  <li>Understand the fundamentals of data management, cleaning, and QA/QC</li>
+  <li>Organize, summarize, interpret, and present data using graphical and tabular representations</li>
+  <li>Visualize data in multiple formats to communicate information</li>
+  <li>Identify the purpose of regression and hypothesis testing for informing decisions</li>
+</ul>
+
+<h3>NASPAA Core Competencies</h3>
+<p>This course responds to the common curriculum components of the Network of Schools of Public Policy, Affairs, and Administration (NASPAA):</p>
+<table class="comp-table">
+  <thead><tr><th>Competency</th><th>How the Course Addresses It</th></tr></thead>
+  <tbody>
+    <tr><td><strong>C1:</strong> Lead and manage in public governance</td><td>Using data and evidence to inform managerial decisions</td></tr>
+    <tr><td><strong>C2:</strong> Participate in and contribute to the policy process</td><td>Analyzing public datasets relevant to policy questions</td></tr>
+    <tr><td><strong>C3:</strong> Analyze, synthesize, think critically, solve problems &amp; make decisions</td><td>Descriptive statistics, regression, and data-driven decision making</td></tr>
+    <tr><td><strong>C4:</strong> Articulate and apply a public service perspective</td><td>Framing analysis around public-sector problems and stakeholders</td></tr>
+    <tr><td><strong>C5:</strong> Communicate and interact productively with a diverse workforce &amp; citizenry</td><td>Data visualization and clear communication of uncertainty</td></tr>
+  </tbody>
+</table>
+
+<h2 id="policies">Policies</h2>
+<div class="card card-accent">
+  <h4 style="margin-top:0">Artificial Intelligence (AI) Use Policy</h4>
+  <p style="margin-bottom:0">Students may use Generative AI (GenAI) tools on assignments <strong>if the usage is properly disclosed and credited</strong> — for example: "Copilot. Accessed 2023-12-03. Prompt: 'Summarize the Geneva Convention in 50 words.' Generated using Copilot." Misrepresenting GenAI output as your own work is treated as plagiarism. Ultimately, students are responsible for the accuracy and veracity of all submitted work, whether AI-generated or not.</p>
+</div>
+
+<details>
+  <summary>Makeup &amp; Late Work</summary>
+  <div>
+    <p>Assignments have a late penalty to help ensure you stay on track. After a 24-hour grace period, there is a 0.5-point deduction each day. For example, if you turn in an assignment a week late, you will receive a deduction of 3 points.</p>
+  </div>
+</details>
+
+<details>
+  <summary>Disability Access &amp; Accommodations</summary>
+  <div>
+    <p>UCF is committed to providing equal access to all students with disabilities. To receive consideration for reasonable accommodations, students must contact <a href="https://sas.sdes.ucf.edu/" target="_blank">Student Accessibility Services (SAS)</a> (Ferrell Commons 185; <a href="mailto:sas@ucf.edu">sas@ucf.edu</a>; 407-823-2371) and complete the required steps. Approved accommodations are shared with instructors via the SAS Course Accessibility Letter.</p>
+  </div>
+</details>
+
+<details>
+  <summary>Academic Integrity</summary>
+  <div>
+    <p>Students should familiarize themselves with UCF's Code of Conduct and <a href="https://goldenrule.sdes.ucf.edu/" target="_blank">The Golden Rule</a>. Academic misconduct — including plagiarism, unauthorized assistance, falsifying work, commercial use of course material, and soliciting assistance — is prohibited. Penalties range from a zero on the exercise to an "F" in the course, and may include a report to the Office of Student Conduct and Academic Integrity.</p>
+  </div>
+</details>
+
+</div>
+</main>
+
+<footer>
+  PAD 6701 &middot; School of Public Administration &middot; College of Community Innovation and Education &middot; University of Central Florida &middot; Fall 2025
+</footer>
+
+<script>
+document.querySelectorAll('.sidebar a').forEach(a=>{
+  a.addEventListener('click',()=>{document.querySelector('.sidebar').classList.remove('open')})
+});
+// Scroll-spy for sidebar active state
+const links=[...document.querySelectorAll('.sidebar a')];
+const map=new Map(links.filter(a=>a.hash).map(a=>[a.hash.slice(1),a]));
+const obs=new IntersectionObserver(es=>{
+  es.forEach(e=>{if(e.isIntersecting){links.forEach(l=>l.classList.remove('active'));map.get(e.target.id)?.classList.add('active')}})
+},{rootMargin:'-40% 0px -55% 0px'});
+document.querySelectorAll('[id]').forEach(el=>{if(map.has(el.id))obs.observe(el)});
+</script>
+</body>
+</html>

@@ -1,0 +1,147 @@
+---
+title: "relationships"
+output: pdf_document
+---
+
+In this lesson you will learn how to graph relationships.
+
+You need to install a few new packages. Copy and paste the below into the console to install
+
+install.packages("patchwork")
+install.packages("GGally")
+install.packages("broom")
+
+If you get asked "Do you want to install from sources the package which needs compilation?", type in Yes and hit enter in the console
+
+Then continue with this tutorial.
+
+```{r message=FALSE, warning=FALSE}
+library(tidyverse)  # For ggplot, dplyr, and friends
+library(patchwork)  # For combining ggplot plots
+library(GGally)     # For scatterplot matrices
+library(broom)      # For converting model objects to data frames
+```
+First we load the data like usual. We'll be using the same data as last time, but make sure it's in the new project folder you made.
+```{r message=FALSE, warning=FALSE}
+weather_atl <- read_csv("atl_weather_2019.csv")
+```
+
+# Line Graphs
+
+## Basic Line Graph
+
+Next, let's start with a line graph showing the daily high temperature.
+
+Our dataframe is weather_atl.
+Our x axis is just going to be the day, which corresponds to the variable time.
+Our y axis will be the high temperature for each day, which corresponds to the variable temperatreHigh.
+After closing parentheses and adding a plus sign, our geometry type is a line, geom_line(). This tells it to make a line graph.
+I also want to label my axes. Putting x=NULL says to not label that axis.
+```{r fig.height=4, fig.width=6}
+ggplot(data=weather_atl,
+       mapping=aes(x=time, y=temperatureHigh)) +
+      geom_line() +
+      labs(x=NULL, y="Farenheit")
+```
+
+As we can see, the temperature increased during spring and summer and started decreasing around October.
+
+## Line graph with fitted line
+
+Next, we are going to add a fitted line through the data. This will give a more clear picture of the trend.
+All we need to do is add a plus sign with geom_smooth and it will automatically draw a trend line.
+```{r fig.height=4, fig.width=6}
+ggplot(data=weather_atl,
+       mapping=aes(x=time, y=temperatureHigh)) +
+      geom_line() +
+      geom_smooth() +
+      labs(x=NULL, y="Farenheit")
+```
+
+## Relationship between two variables
+
+In addition to time, we may want to see the relationship between two variables, such as the high temperature and humidity.
+
+We can do this with a scatter plot. In the below, I changed my x variable to humidity, the variable for humidity.
+I also changed from a geom_line to geom_point. This will make it a scatterplot where each dot is a different observation's value for humidity and temperature.
+The trendline from geom_smooth make it easier to see any potential relationship.
+
+```{r fig.height=4, fig.width=6}
+ggplot(data=weather_atl,
+       mapping=aes(x=humidity, y=temperatureHigh)) +
+      geom_point() +
+      geom_smooth() +
+      labs(x="Humidity", y="Farenheit")
+```
+
+It seems the temperature is higher when there is moderate humidity.
+
+# Scatterplot Matrices
+
+Let's say you want to look at a bunch of scatterplots together.To do so is two steps.
+First, we are going to make a new dataframe, weather_correlations, with the variables we want to graph.
+We start with the new dataframe name followed by <- and the original dataframe, weather_atl. We then add a pipe, %>% to say we want to filter the data.
+The next line is then select() with all the variables you want to graph in the parentheses separated by a comma.
+
+The command to graph is ggpairs and in the parentheses you just need to include the new dataframe.
+
+```{r fig.height=4, fig.width=6}
+weather_correlations <- weather_atl %>%
+  select(temperatureHigh, temperatureLow, humidity, windSpeed, precipProbability)
+
+ggpairs(weather_correlations)
+```
+
+We this we can see the correlations between a bunch of variable at once. In the bottom left is a scatterplot between the variable listed in the column and row. In the top right half is the correlation (think back to your readings). This number ranges between -1 and 1, with -1 being a perfect negative correlation, 1 being a perfect positive correlation, and 0 no relationship. A perfect correlation would mean an increase in one corresponds with a proportional increase in the other.
+The first correlation listed is 0.920 and for temperatureLow and temperature High. This would be a very strong positive correlation (it's close to 1) and is probably what you would expect. The high temperature for the day is usually positively related to the low temperature.
+
+# Simple Regression
+
+If you remember from your readings, a simple regression is a way to estimate the direction of the relationshi between two variables and how strong it is. We can also grpah this relationship.
+
+First, our percentage numbers (like humidity) are decimals, so between 0 and 1. Let's change them to 0 to 100 just for scale. We are going to do this for humidity, moonPhase, precipProbability, and cloudCover.
+We pipe like before but then use the mutate command. Within it, we first name the new variable we want to make (like humidity_scaled), followed by an equal sign, the previous variable like humidity, then what we want to do to it. To make it a 0-100 scale, we mutliply by 100. 
+You could do the reverse too or other algebraic calculations too. E.g., with if you have the number of dollars going to each county and want to make it per capita (per person), would could do dollars/population (replacing dollars and population with the corresponding variable names).
+
+```{r message=FALSE, warning=FALSE}
+weather_atl_scaled <- weather_atl %>% 
+  mutate(humidity_scaled = humidity * 100,
+         moonPhase_scaled = moonPhase * 100,
+         precipProbability_scaled = precipProbability * 100,
+         cloudCover_scaled = cloudCover * 100)
+```
+
+We can then estiamte the regression. We first make a new dataframe (I call it model_simple) that will have the results, followed by the arrow <- .
+Next, the command to do a regression is lm(). The first variable you put is your dependent variable, what you want your outcome to be. In this case, it's temperatureHigh.
+You then put a tilda ~ followed by any independent variables. In this case, we just have one, humidity_scaled.
+Last, you need to put a comma, followed by data = weather_atl_scaled which is tellign it the data to use is the dataframe weather_atl_scaled.
+While this runs the regression, we don't actually see the results. However, using tidy(), we can. Within the parentheses put whatever your named your model, in my case, model_simple. We also dd conf.int=TRUE in the parentheses to show the confidence interval.
+
+```{r message=FALSE, warning=FALSE}
+model_simple <- lm(temperatureHigh ~ humidity_scaled,
+                   data = weather_atl_scaled)
+
+tidy(model_simple, conf.int=TRUE)
+```
+
+After running it, you'll see a table. In the first column, term, you'll see (Intercept) and any variables you included as independent variables, in this case humidity_scaled. 
+The estimate column shows the respective coefficient. std.error is the standard error. p.value is the p-value. These are all covered in the Berman book chapters.
+In this case, we can interpret as below:
+
+- The intercept shows that the average temperature when there’s 0% humidity is 76°. There are no days with 0% humidity though, so we can ignore the intercept—it’s really just here so that we can draw the line.
+- The coefficient for humidity_scaled shows that a one percentage point increase in humidity (because it's 0-100%) is associated with a 0.033° decrease in temperature, on average. We know it's a decrease because the sign is negative.
+- This relationship is NOT statistically significant because the p-value is NOT less that 0.05. The list value is 5.66e-01, which means move the decimal one spot to the left. The p-value is therefore 0.566. Since it's greater than 0.05, we do not reject the null hypothesis. Therefore, there's no evidence that humidity relates to temperature. 
+- We can also tell this because 0 is within the confidence interval (conf.low and conf.high have opposite signs).
+
+Last, we can graph this similar to the scatterplot before. The main change is adding method="lm" in parentheses after geom_smooth(). This says to draw the line using a regression.
+
+```{r fig.height=4, fig.width=6}
+ggplot(data=weather_atl_scaled,
+       mapping=aes(x=humidity_scaled, y=temperatureHigh)) +
+      geom_point() +
+      geom_smooth(method = "lm") +
+      labs(x="Humidity", y="Farenheit")
+```
+
+We can see the line is pretty flat so it doesn't look like there's much of a relationship.
+

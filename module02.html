@@ -1,0 +1,730 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Module 2: Data Management – PAD 6701</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,700;1,9..40,400&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#FAFAF7;--text:#1C1917;--accent:#FFC904;--accent-dk:#D4A900;--accent-soft:rgba(255,201,4,.1);
+  --muted:#78716C;--border:#E7E5E4;--surface:#FFF;--surface-alt:#F5F5F0;
+  --nav-bg:#1C1917;--nav-text:#FAFAF7;
+  --success:#16A34A;--info:#2563EB;--danger:#DC2626;
+  --font:'DM Sans',system-ui,sans-serif;--mono:'DM Mono',monospace;
+  --w:760px;--sidebar:260px;
+  --xs:4px;--sm:8px;--md:16px;--lg:24px;--xl:32px;--2xl:48px;--3xl:64px;
+  --r:8px;--r-lg:12px;
+  --shadow-sm:0 1px 2px rgba(0,0,0,.06);
+  --shadow:0 1px 3px rgba(0,0,0,.08),0 4px 12px rgba(0,0,0,.04);
+  --shadow-md:0 2px 8px rgba(0,0,0,.08),0 8px 24px rgba(0,0,0,.06);
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--font);font-size:17px;line-height:1.7;color:var(--text);background:var(--bg)}
+.brand-bar{height:4px;background:linear-gradient(90deg,var(--accent) 0%,#FFD54F 50%,var(--accent) 100%);position:fixed;top:0;left:0;right:0;z-index:200}
+
+/* Sidebar */
+.sidebar{
+  width:var(--sidebar);background:var(--nav-bg);color:var(--nav-text);
+  position:fixed;top:4px;left:0;bottom:0;overflow-y:auto;
+  padding:var(--lg) 0 var(--xl);z-index:100;
+  scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.15) transparent;
+}
+.sidebar::-webkit-scrollbar{width:5px}
+.sidebar::-webkit-scrollbar-thumb{background:rgba(255,255,255,.15);border-radius:3px}
+.sb-brand{font-family:var(--mono);font-size:13px;font-weight:500;letter-spacing:.05em;padding:0 var(--lg);margin-bottom:2px;color:var(--accent)}
+.sb-title{font-size:16px;font-weight:700;padding:0 var(--lg);margin-bottom:var(--md);line-height:1.35}
+.sb-section{font-family:var(--mono);font-size:11px;font-weight:500;letter-spacing:.08em;text-transform:uppercase;color:rgba(250,250,247,.3);padding:var(--lg) var(--lg) var(--sm);border-top:1px solid rgba(255,255,255,.06);margin-top:var(--sm)}
+.sb-section:first-of-type{border-top:none;margin-top:0}
+.sidebar a{display:flex;align-items:baseline;gap:4px;padding:8px var(--lg);color:rgba(250,250,247,.6);text-decoration:none;font-size:13.5px;line-height:1.4;border-left:3px solid transparent;transition:all .15s ease}
+.sidebar a:hover{background:rgba(255,255,255,.06);color:var(--nav-text);border-left-color:rgba(255,201,4,.3)}
+.sidebar a.active{background:rgba(255,201,4,.08);color:var(--accent);border-left-color:var(--accent);font-weight:500}
+.sidebar .wk{font-family:var(--mono);font-size:11px;color:rgba(250,250,247,.3);min-width:18px;flex-shrink:0}
+.sidebar a.active .wk{color:rgba(255,201,4,.5)}
+.sidebar .pts{font-family:var(--mono);font-size:10px;color:rgba(250,250,247,.25);margin-left:auto;flex-shrink:0;letter-spacing:.03em}
+.sidebar a.active .pts{color:rgba(255,201,4,.4)}
+
+/* Mobile toggle */
+.menu-toggle{display:none;position:fixed;top:12px;left:12px;z-index:300;background:var(--nav-bg);color:var(--accent);border:none;border-radius:var(--r);padding:8px 14px;font-family:var(--mono);font-size:14px;cursor:pointer;box-shadow:var(--shadow-md)}
+
+/* Main */
+.main{margin-left:var(--sidebar);padding:var(--3xl) var(--2xl) var(--3xl)}
+.content{max-width:var(--w);margin:0 auto}
+
+/* Hero */
+.hero{background:var(--nav-bg);color:var(--nav-text);margin:calc(-1 * var(--3xl)) calc(-1 * var(--2xl)) var(--2xl);padding:var(--3xl) var(--2xl)}
+.hero .content{max-width:var(--w)}
+.hero .badge{background:rgba(255,201,4,.2);color:var(--accent);border:1px solid rgba(255,201,4,.25)}
+.hero .badge-muted{background:rgba(255,255,255,.1);color:rgba(250,250,247,.7);border:1px solid rgba(255,255,255,.1)}
+.hero h1{color:var(--nav-text);font-size:44px;line-height:1.1;margin-top:var(--md);margin-bottom:var(--sm);letter-spacing:-.03em}
+.hero .subtitle{font-size:18px;color:rgba(250,250,247,.5);margin-bottom:0;font-weight:400}
+
+/* Typography */
+h1{font-size:40px;line-height:1.15;font-weight:700;letter-spacing:-.02em;margin-bottom:var(--sm)}
+h2{font-size:22px;font-weight:700;margin-top:var(--3xl);margin-bottom:var(--lg);padding-left:var(--md);border-left:4px solid var(--accent);line-height:1.3}
+h3{font-size:18px;font-weight:700;margin-top:var(--xl);margin-bottom:var(--sm);color:var(--text)}
+h4{font-size:16px;font-weight:700;margin-top:var(--lg);margin-bottom:var(--xs)}
+p{margin-bottom:var(--md)}
+ul,ol{margin-bottom:var(--md);padding-left:var(--lg)}
+li{margin-bottom:6px}
+li::marker{color:var(--muted)}
+a{color:var(--text);text-decoration:underline;text-decoration-color:rgba(255,201,4,.5);text-underline-offset:3px;transition:text-decoration-color .15s}
+a:hover{text-decoration-color:var(--accent);color:var(--text)}
+strong{font-weight:700}
+em{font-style:italic}
+hr{border:none;border-top:1px solid var(--border);margin:var(--2xl) 0}
+
+/* Key facts card */
+.facts{display:grid;grid-template-columns:1fr 1fr 1fr;gap:0;background:var(--surface);border:1px solid var(--border);border-radius:var(--r-lg);overflow:hidden;margin:var(--xl) 0;box-shadow:var(--shadow)}
+.fact{padding:var(--md) var(--lg);border-bottom:1px solid var(--border);border-right:1px solid var(--border)}
+.fact:nth-child(3n){border-right:none}
+.fact:nth-last-child(-n+3){border-bottom:none}
+.fact-label{font-family:var(--mono);font-size:11px;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);margin-bottom:2px}
+.fact-value{font-size:15px;font-weight:500}
+
+/* Tables */
+table{width:100%;border-collapse:separate;border-spacing:0;margin-bottom:var(--lg);font-size:15px;border:1px solid var(--border);border-radius:var(--r);overflow:hidden;box-shadow:var(--shadow-sm)}
+thead{background:var(--nav-bg);color:var(--nav-text)}
+th{font-family:var(--mono);font-size:12px;font-weight:500;letter-spacing:.05em;text-transform:uppercase;text-align:left;padding:10px var(--md)}
+td{padding:10px var(--md);border-bottom:1px solid var(--border);vertical-align:top;background:var(--surface)}
+tbody tr:last-child td{border-bottom:none}
+tbody tr:nth-child(even) td{background:var(--surface-alt)}
+tbody tr:hover td{background:var(--accent-soft)}
+.schedule-table td:first-child{font-family:var(--mono);font-size:14px;white-space:nowrap;text-align:center}
+.schedule-table td:first-child a{color:var(--text);font-weight:700;text-decoration-color:var(--accent)}
+.pts-col{font-family:var(--mono);text-align:center;font-weight:500}
+tr.highlight td{background:rgba(255,201,4,.08);border-left:4px solid var(--accent)}
+tr.break-row td{background:var(--surface-alt);color:var(--muted);font-style:italic}
+tfoot td{background:var(--surface-alt);font-weight:700}
+
+/* Cards */
+.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:var(--lg);margin-bottom:var(--lg);box-shadow:var(--shadow-sm);transition:box-shadow .15s}
+.card:hover{box-shadow:var(--shadow)}
+.card-accent{border-left:4px solid var(--accent);background:linear-gradient(135deg,rgba(255,201,4,.03) 0%,var(--surface) 100%)}
+
+/* Badge */
+.badge{display:inline-block;font-family:var(--mono);font-size:11px;font-weight:500;letter-spacing:.04em;text-transform:uppercase;padding:3px 10px;border-radius:4px;background:var(--border);color:var(--muted)}
+.badge-gold{background:rgba(255,201,4,.2);color:#7C5E00;font-weight:500}
+.badge-dark{background:var(--nav-bg);color:var(--nav-text)}
+.tag{display:inline-block;font-family:var(--mono);font-size:10px;font-weight:500;letter-spacing:.03em;padding:1px 6px;border-radius:3px}
+.tag-de{background:rgba(37,99,235,.12);color:#1D4ED8}
+.tag-gp{background:rgba(255,201,4,.22);color:#7C5E00}
+
+/* Books */
+.book{display:flex;gap:var(--md);background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:var(--md);margin-bottom:var(--md);box-shadow:var(--shadow-sm)}
+.book .cover{width:6px;flex-shrink:0;border-radius:3px;background:var(--accent)}
+.book .meta{font-size:14px}
+.book .bk-title{font-weight:700;font-size:16px;margin-bottom:2px}
+.book .bk-sub{color:var(--muted);font-size:13.5px}
+
+/* Two-column assessment */
+.assess{display:grid;grid-template-columns:1fr 1fr;gap:var(--md);margin:var(--lg) 0}
+.assess .a-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--r-lg);padding:var(--lg);box-shadow:var(--shadow-sm);border-top:4px solid var(--accent)}
+.assess .a-pct{font-family:var(--mono);font-size:34px;font-weight:700;line-height:1;margin-bottom:var(--xs)}
+.assess .a-name{font-weight:700;font-size:16px;margin-bottom:var(--xs)}
+.assess .a-desc{font-size:14px;color:var(--muted)}
+
+/* Grade grid */
+.grade-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:var(--sm)}
+.grade-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:var(--sm) var(--md);text-align:center;box-shadow:var(--shadow-sm);transition:transform .1s,box-shadow .1s}
+.grade-card:hover{transform:translateY(-1px);box-shadow:var(--shadow)}
+.grade-card .letter{font-size:20px;font-weight:700;line-height:1.3}
+.grade-card .range{font-family:var(--mono);font-size:12px;color:var(--muted)}
+
+/* Competency table */
+.comp-table td:first-child{font-weight:600;width:42%}
+
+/* Details / collapsible */
+details{margin-bottom:var(--md);border:1px solid var(--border);border-radius:var(--r);overflow:hidden;box-shadow:var(--shadow-sm)}
+summary{padding:var(--sm) var(--md);font-weight:600;cursor:pointer;background:var(--surface);font-size:15px;list-style:none;display:flex;align-items:center;gap:var(--sm);transition:background .1s}
+summary:hover{background:var(--surface-alt)}
+summary::before{content:'▸';font-family:var(--mono);color:var(--accent);font-size:14px;transition:transform .15s}
+details[open] summary::before{transform:rotate(90deg)}
+details>div{padding:var(--lg);font-size:15px;border-top:1px solid var(--border);background:var(--surface-alt)}
+
+/* Download button */
+.dl-btn{display:inline-block;margin:var(--md) 0 var(--xl);padding:10px 24px;background:var(--nav-bg);color:var(--nav-text);font-family:var(--mono);font-size:14px;font-weight:500;letter-spacing:.03em;text-decoration:none;border-radius:var(--r);box-shadow:var(--shadow);transition:background .15s,transform .1s}
+.dl-btn:hover{background:#333;color:var(--nav-text);transform:translateY(-1px);box-shadow:var(--shadow-md)}
+.dl-btn::before{content:'↓ ';font-size:16px}
+
+/* Footer */
+footer{margin-left:var(--sidebar);padding:var(--xl) var(--2xl);border-top:2px solid var(--accent);font-family:var(--mono);font-size:13px;color:var(--muted);text-align:center;background:var(--surface-alt)}
+
+/* Responsive */
+@media(max-width:900px){
+  .sidebar{transform:translateX(-100%);transition:transform .25s ease}
+  .sidebar.open{transform:translateX(0)}
+  .menu-toggle{display:block}
+  .main{margin-left:0;padding:var(--2xl) var(--lg)}
+  .hero{margin:calc(-1 * var(--2xl)) calc(-1 * var(--lg)) var(--xl);padding:var(--2xl) var(--lg)}
+  .hero h1{font-size:32px}
+  footer{margin-left:0}
+  .facts{grid-template-columns:1fr 1fr}
+  .fact:nth-child(2n){border-right:none}
+  .fact:nth-child(3n){border-right:1px solid var(--border)}
+  .assess{grid-template-columns:1fr}
+  .grade-grid{grid-template-columns:repeat(3,1fr)}
+}
+
+/* Canvas-imported content */
+.cbody{font-size:16px}
+.cbody img{max-width:100%;height:auto;border-radius:var(--r);margin:var(--sm) 0;box-shadow:var(--shadow-sm)}
+.cbody h2{font-size:20px;margin-top:var(--xl);margin-bottom:var(--sm);padding-left:var(--md);border-left:4px solid var(--accent)}
+.cbody h3{font-size:17px}
+.cbody h4{font-size:15px}
+.cbody table{font-size:14px}
+.cbody pre{background:var(--surface-alt);border:1px solid var(--border);border-radius:var(--r);padding:var(--md);overflow-x:auto;font-family:var(--mono);font-size:13px;margin-bottom:var(--md)}
+.cbody code{font-family:var(--mono);font-size:.9em;background:var(--surface-alt);padding:1px 5px;border-radius:4px}
+.cbody pre code{background:none;padding:0}
+.cbody blockquote{border-left:3px solid var(--accent);padding-left:var(--md);margin:var(--md) 0;color:var(--muted)}
+.cbody iframe{max-width:100%;border:1px solid var(--border);border-radius:var(--r)}
+.item{margin-bottom:var(--2xl);scroll-margin-top:var(--lg)}
+.item-head{display:flex;align-items:center;gap:var(--sm);flex-wrap:wrap;margin-bottom:var(--md);padding-bottom:var(--sm);border-bottom:2px solid var(--border)}
+.item-head h2{margin:0;padding:0;border:none;font-size:24px}
+.kind{font-family:var(--mono);font-size:10px;font-weight:500;letter-spacing:.05em;text-transform:uppercase;padding:3px 8px;border-radius:4px}
+.kind-page{background:var(--surface-alt);color:var(--muted)}
+.kind-asn{background:rgba(255,201,4,.22);color:#7C5E00}
+.kind-disc{background:rgba(37,99,235,.12);color:#1D4ED8}
+.linklist{list-style:none;padding-left:0}
+.linklist li{margin-bottom:var(--sm)}
+.linklist a{display:block;background:var(--surface);border:1px solid var(--border);border-left:3px solid var(--accent);border-radius:var(--r);padding:var(--sm) var(--md);text-decoration:none;font-size:15px;box-shadow:var(--shadow-sm);transition:transform .1s,box-shadow .1s}
+.linklist a:hover{transform:translateX(2px);box-shadow:var(--shadow)}
+.linklist .ext::after{content:' ↗';color:var(--muted);font-size:12px}
+.dl-file{display:inline-flex;align-items:center;gap:6px;background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:8px 14px;font-size:14px;text-decoration:none;font-family:var(--mono);box-shadow:var(--shadow-sm);margin:2px 0}
+.dl-file:hover{background:var(--surface-alt)}
+.dl-file::before{content:'↓';color:var(--accent-dk);font-weight:700}
+.asn-meta{display:flex;gap:var(--md);flex-wrap:wrap;font-family:var(--mono);font-size:13px;color:var(--muted);margin-bottom:var(--md)}
+.asn-meta b{color:var(--text)}
+.media-note{background:var(--surface-alt);border:1px dashed var(--border);border-radius:var(--r);padding:var(--md);font-size:14px;color:var(--muted);margin:var(--md) 0}
+.modnav{display:flex;justify-content:space-between;gap:var(--md);margin-top:var(--3xl);padding-top:var(--lg);border-top:1px solid var(--border)}
+.modnav a{flex:1;text-decoration:none;padding:var(--md);border:1px solid var(--border);border-radius:var(--r);background:var(--surface);box-shadow:var(--shadow-sm);transition:box-shadow .15s}
+.modnav a:hover{box-shadow:var(--shadow)}
+.modnav .nl{font-family:var(--mono);font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.05em}
+.modnav .nt{font-weight:700;font-size:15px}
+.modnav .next{text-align:right}
+.toc{background:var(--surface);border:1px solid var(--border);border-radius:var(--r-lg);padding:var(--md) var(--lg);margin:var(--lg) 0;box-shadow:var(--shadow-sm)}
+.toc-label{font-family:var(--mono);font-size:11px;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);margin-bottom:var(--sm)}
+.toc ul{list-style:none;padding-left:0;margin:0;columns:2;column-gap:var(--xl)}
+.toc li{margin-bottom:4px;font-size:14px;break-inside:avoid}
+@media(max-width:600px){.toc ul{columns:1}}
+</style>
+</head>
+<body>
+<div class="brand-bar"></div>
+<button class="menu-toggle" onclick="document.querySelector('.sidebar').classList.toggle('open')" aria-label="Toggle menu">☰ Menu</button>
+<nav class="sidebar">
+  <div class="sb-brand">PAD 6701</div>
+  <div class="sb-title">Analytical Techniques for Public Administration</div>
+  <div class="sb-section">Course</div>
+  <a href="index.html">Overview</a>
+  <div class="sb-section">Modules</div>
+  <a href="module01.html"><span class="wk">01</span> Intro to Data &amp; Project <span class="pts">DE1</span></a>
+  <a href="module02.html" class="active"><span class="wk">02</span> Data Management <span class="pts">DE2</span></a>
+  <a href="module03.html"><span class="wk">03</span> Descriptive Statistics <span class="pts">DE3</span></a>
+  <a href="module04.html"><span class="wk">04</span> Viz – Mapping Data <span class="pts">GP1</span></a>
+  <a href="module05.html"><span class="wk">05</span> Viz – Amounts &amp; Proportions <span class="pts">DE4</span></a>
+  <a href="module06.html"><span class="wk">06</span> Viz – Uncertainty <span class="pts">GP2</span></a>
+  <a href="module07.html"><span class="wk">07</span> Simple Regression </a>
+  <a href="module08.html"><span class="wk">08</span> Viz – Relationships <span class="pts">GP3</span></a>
+  <a href="module09.html"><span class="wk">09</span> Data Science &amp; QA/QC <span class="pts">DE5</span></a>
+  <a href="module10.html"><span class="wk">10</span> Multiple Regression <span class="pts">GA1</span></a>
+  <a href="module11.html"><span class="wk">11</span> Viz – Comparisons <span class="pts">DE6</span></a>
+  <a href="module12.html"><span class="wk">12</span> Data-Driven Decisions </a>
+  <a href="module13.html"><span class="wk">13</span> Buffer Week <span class="pts">GA2</span></a>
+  <a href="module14.html"><span class="wk">14</span> Summary <span class="pts">Final</span></a>
+</nav>
+<main class="main">
+<div class="content">
+<p><span class="badge badge-gold">Module 2</span> <span class="badge">DE2</span></p>
+<h1>Data Management</h1>
+<p class="subtitle" style="font-size:15px;color:var(--muted);margin-bottom:var(--xl)">PAD 6701 · Module 2 of 14</p>
+<div class="toc"><div class="toc-label">On this page</div><ul><li><a href="#overview-data-data-sources-collection-management">Overview - Data – Data Sources, Collection, Management</a></li><li><a href="#data-management-organization">Data Management - Organization</a></li><li><a href="#asn-8955964">Data Exercise 2</a></li><li><a href="#data-management-data-cleaning-for-analysis-i-enforcement">Data Management - Data Cleaning for Analysis I (Enforcement)</a></li><li><a href="#data-management-data-cleaning-for-analysis-i-public-benefits">Data Management - Data Cleaning for Analysis I (Public Benefits)</a></li><li><a href="#data-management-data-cleaning-for-analysis-i-integration">Data Management - Data Cleaning for Analysis I (Integration)</a></li></ul></div>
+<section class="item" id="overview-data-data-sources-collection-management"><div class="item-head"><span class="kind kind-page">Page</span><h2>Overview - Data – Data Sources, Collection, Management</h2></div><div class="cbody"><h2>Module Introduction</h2>
+<p>The purpose of this module is to introduce you to data collection and cleaning.&nbsp;</p>
+<h2>Course Materials</h2>
+<p> First read chapters from Berman and Wang. <a id="104078468" class="inline_disabled preview_in_overlay" href="files/114356923_Essential-Statistics-for-Public-Managers-and-Policy-Analysts-Evan-M.-Berman-XiaoHu-Wang.pdf" target="_blank" data-canvas-previewable="true" data-api-endpoint="https://webcourses.ucf.edu/api/v1/courses/1483071/files/114356923" data-api-returntype="File"><span>Chapters 3 &amp; 5 in <em>Essential Statistics for Public Managers and Policy Analysts </em>(Berman and Wang 2017)</span></a><span>&nbsp;</span></p>
+<p> Next, read my lecture about <a title="Data Management - Organization" href="module02.html#data-management-organization" data-course-type="wikiPages" data-published="true" data-api-endpoint="https://webcourses.ucf.edu/api/v1/courses/1483071/pages/data-management-organization" data-api-returntype="Page">Data Management - Organization</a> to understand file naming and organization.</p>
+
+<h2>Assessments</h2>
+<p> There is one assignment for the week. Also, take a look at the first Group Project piece, although it's not due for a while.</p>
+<ul>
+<li style="list-style-type: none;">
+<ul>
+<li style="list-style-type: none;">
+<ul>
+<li style="list-style-type: none;">
+<ul>
+<li><a title="Data Exercise 2" href="module02.html#asn-8955964" data-course-type="assignments" data-published="true" data-api-endpoint="https://webcourses.ucf.edu/api/v1/courses/1483071/assignments/8955964" data-api-returntype="Assignment">Data Exercise 2</a></li>
+<li><a title="Equal Ground - Data Management #1" href="module04.html#asn-8955972" data-course-type="assignments" data-published="true" data-api-endpoint="https://webcourses.ucf.edu/api/v1/courses/1483071/assignments/8955972" data-api-returntype="Assignment">Group Project - Data Management #1</a></li>
+</ul>
+</li>
+</ul>
+</li>
+</ul>
+</li>
+</ul></div></section>
+<section class="item" id="data-management-organization"><div class="item-head"><span class="kind kind-page">Page</span><h2>Data Management - Organization</h2></div><div class="cbody"><h3>Purpose</h3>
+<p>How you organize and name your folders, files, and variables is much more important than you think. It can help you easily find a file, ease merging files together, and help you stay consistent with your data. Below are some guidelines and resources to help.</p>
+<h3>Folders</h3>
+<p>Within each project, it's helpful to have a template for your folders. For example, I often have the below folders.</p>
+<table style="border-collapse: collapse; width: 98.7313%; height: 246px;" border="1">
+<thead>
+<tr style="text-align: center; height: 29px;">
+<td style="width: 49.9708%; height: 29px;">Folder Name</td>
+<td style="width: 49.9708%; height: 29px;">Description</td>
+</tr>
+</thead>
+<tbody>
+<tr style="height: 53px;">
+<td style="width: 49.9708%; height: 53px;">raw</td>
+<td style="width: 49.9708%; height: 53px;">Where I put any original files. For example, if I download data from the Census website, it would go here. Importantly, I never edit this data. That way I can always return to it. Instead, I put it in here, then save any changes to the "clean" folder.</td>
+</tr>
+<tr style="height: 53px;">
+<td style="width: 49.9708%; height: 53px;">clean</td>
+<td style="width: 49.9708%; height: 53px;">The files that you edit go into this folder. For example, if I change the variable names from in the raw Census file, I would then put the cleaned file into here. These are typically the files I'll use for my data analysis.</td>
+</tr>
+<tr style="height: 29px;">
+<td style="width: 49.9708%; height: 29px;">graphs</td>
+<td style="width: 49.9708%; height: 29px;">Here is where outputs like graphs, tables that I save as image files or Power Point files.</td>
+</tr>
+<tr style="height: 53px;">
+<td style="width: 49.9708%; height: 53px;">docs</td>
+<td style="width: 49.9708%; height: 53px;">Save any documentation you have, like a codebook, in a folder. You can also keep documentation yourself. Sometimes if making edits in Excel, I'll write down exactly what I did in a Word document.</td>
+</tr>
+</tbody>
+</table>
+<p>Many programs, especially those used for coding or data processing, don’t handle spaces in names well. Instead of using spaces, use underscores <code data-start="200" data-end="203">_</code> to separate words. This applies to folder names, file names, and variable names.++</p>
+<p>Example:<br data-start="305" data-end="308">❌ Bad: <code data-start="317" data-end="342" data-is-only-node="">Project Plan Final.docx</code><br data-start="342" data-end="345">✅ Good: <code data-start="355" data-end="380">Project_Plan_Final.docx</code></p>
+<h3>Files</h3>
+<p>Files should go in the appropriate folder. They should make it fairly easy to understand what the file is. E.g., for the 2021 State Immigration Policies data file, I could call it <strong>state_immigration_policy_fy2021.csv.</strong> &nbsp;If I append multiple years of data for it (as you will in <a title="Equal Ground - Data Management #1" href="module04.html#asn-8955972" data-course-type="assignments" data-published="true" data-api-endpoint="https://webcourses.ucf.edu/api/v1/courses/1483071/assignments/8955972" data-api-returntype="Assignment">Group Project - Data Management #1</a>), I could call it <strong>state_immigration_policy_fy2000_fy2021.csv</strong> because 2000 was the first year of the data.</p>
+<p>You may also want to use date if you're going to edit the file a lot. E.g., I often date my data analyses, saving it as a new file each day. If I made my analysis result file yesterday, I could call it data_exercise_1_20250824.xls where 2025 is the year, 08 the month, and 24 the day. Today's could be data_exercise_1_20250825.xls. That way I can 1) know when I last edited it and 2) always return to the old version if I change my mind.</p>
+<p>MIT provides a <a class="instructure_file_link instructure_scribd_file inline_disabled" title="Worksheet_fileOrg.docx" href="files/114356951_Worksheet_fileOrg.docx" target="_blank" data-canvas-previewable="false" data-api-endpoint="https://webcourses.ucf.edu/api/v1/courses/1483071/files/114356951" data-api-returntype="File">couple</a> of helpful <a class="instructure_file_link instructure_scribd_file inline_disabled" title="Handout_fileNaming.pdf" href="files/114356952_Handout_fileNaming.pdf" target="_blank" data-canvas-previewable="false" data-api-endpoint="https://webcourses.ucf.edu/api/v1/courses/1483071/files/114356952" data-api-returntype="File">guides</a>. The most important thing to remember is being consistent and always being able to trace back what you did!</p>
+<h3>Variables</h3>
+<p>Last, for variables within data files, you want to also avoid spaces, using underscores instead. You also typically want to keep them short. Most importantly, if you want to be consistent with the name across files, including capitalization since some programs are case-sensitive.</p>
+<h3>Memes</h3>
+<p>Here's a few memes to illustrate my point.</p>
+<p>1) You may be wondering why you have to learn how to do data managent. As a researcher currently and previously working as a data scientist, I feel like 90% of my time is just cleaning data! Even if you're not going to be a data analyst, understanding how data is setup and common ways to clean it is crucial. These days, public and nonprofit organizations don’t struggle to find data—they struggle to tame it. The real challenge is cleaning and organizing the information so it’s ready for meaningful analysis. This makes it all the more important to have good naming and organization while managing your data.</p>
+<p><img src="assets/img_1483071_114356953.jpg" alt="1691497907622.jpeg" data-api-endpoint="https://webcourses.ucf.edu/api/v1/courses/1483071/files/114356953" data-api-returntype="File" loading="lazy"></p>
+<p>2) While this is funny with the names (and ending with startingover), they did several things right with their naming! First, at the top, you can see this folder is called "data" and within a folder called "research." Good start!</p>
+<p>Second, they date each file instead of overwriting each. Another good method.</p>
+<p>While the names after the date are a little unclear (and part of the joke), it does reference somewhat what each does.&nbsp;</p>
+<p>Last, they even kept their paper outline and meeting notes in the folder to find easily instead of just their data and code.</p>
+<p><img src="assets/img_1483071_114356954.gif" alt="61d75067a83d31e43e51e129ecf937a9.gif" data-api-endpoint="https://webcourses.ucf.edu/api/v1/courses/1483071/files/114356954" data-api-returntype="File" loading="lazy"></p>
+<p>3) Last, naming convention is important to avoid situations like this. Should you use v8.0_rev10_final or v8.0_rev7_really_final? You want to make sure it's very clear which files you should be using from the name</p>
+<p><img src="assets/img_1483071_114356955.jpg" alt="7p6rgwk7dwd41.jpg" data-api-endpoint="https://webcourses.ucf.edu/api/v1/courses/1483071/files/114356955" data-api-returntype="File" loading="lazy"></p>
+<hr>
+<h3>Quick Poll</h3>
+<p><div class="media-note">▣ Interactive media (video, poll, or tool) is available in the Webcourses version of this page.</div></p></div></section>
+<section class="item" id="asn-8955964"><div class="item-head"><span class="kind kind-asn">Assignment</span><h2>Data Exercise 2</h2></div><div class="asn-meta"><span><b>Points:</b> 10</span><span><b>Submit:</b> online upload</span></div><div class="cbody"><p>This exercise will help set you up for data management for the Group Project. In this, you will practice common Excel data management functions.</p>
+<p>First, download the State Immigration Policies data from the <a class="inline_disabled" href="https://www.urban.org/data-tools/state-immigration-policy-resource?utm_source=chatgpt.com" target="_blank">Urban Institute website</a>. If your name was in the first or fourth row for my assigning you to groups, choose Enforcement. If second row, choose Public benefits. third row, Integration.</p>
+<p>Second, clean the data by following my instruction for (1) Enforcement, (2) <a title="Data Management - Data Cleaning for Analysis I (Public Benefits) " href="module02.html#data-management-data-cleaning-for-analysis-i-public-benefits" data-course-type="wikiPages" data-published="true" data-api-endpoint="https://webcourses.ucf.edu/api/v1/courses/1483071/pages/data-management-data-cleaning-for-analysis-i-public-benefits" data-api-returntype="Page">Public benefits</a>, and (3) <a title="Data Management - Data Cleaning for Analysis I (Integration)" href="module02.html#data-management-data-cleaning-for-analysis-i-integration" data-course-type="wikiPages" data-published="true" data-api-endpoint="https://webcourses.ucf.edu/api/v1/courses/1483071/pages/data-management-data-cleaning-for-analysis-i-integration" data-api-returntype="Page">Integration</a>. Each student must work on <strong data-start="686" data-end="698">only one</strong> dataset, as assigned above.</p>
+<table style="border-collapse: collapse; width: 94.504%; height: 217px;" border="1">
+<thead>
+<tr style="text-align: center; height: 35.15px;">
+<td style="width: 10.9297%;">Dataset</td>
+<td style="width: 12.2782%; height: 35.15px;">Group 1</td>
+<td style="width: 12.9879%; height: 35.15px;">Group 2</td>
+<td style="width: 12.846%; height: 35.15px;">Group 3</td>
+<td style="width: 10.22%; height: 35.15px;">Group 4</td>
+<td style="width: 10.8588%; height: 35.15px;">Group 5</td>
+<td style="width: 10.0078%; height: 35.15px;">Group 6</td>
+<td style="width: 9.79353%; height: 35.15px;">Group 7</td>
+<td style="width: 10.0071%; height: 35.15px;">Group 8</td>
+</tr>
+</thead>
+<tbody>
+<tr style="height: 35.15px;">
+<td style="width: 10.9297%;">Enforcement</td>
+<td style="width: 12.2782%; height: 35.15px;">Raqqya Adside-West</td>
+<td style="width: 12.9879%; height: 35.15px;">Marc Braun</td>
+<td style="width: 12.846%; height: 35.15px;">Thomas Richter</td>
+<td style="width: 10.22%; height: 35.15px;">Cierra Cooks</td>
+<td style="width: 10.8588%; height: 35.15px;">Deborah Ruiz</td>
+<td style="width: 10.0078%; height: 35.15px;">Jaylen Goffigan</td>
+<td style="width: 9.79353%; height: 35.15px;">Rosanna Rocha</td>
+<td style="width: 10.0071%; height: 35.15px;">Adrianna Gonzalez</td>
+</tr>
+<tr style="height: 35.15px;">
+<td style="width: 10.9297%;">Public benefits</td>
+<td style="width: 12.2782%; height: 35.15px;">Taylor Carson</td>
+<td style="width: 12.9879%; height: 35.15px;">Isa Jaramillo-Betancourt</td>
+<td style="width: 12.846%; height: 35.15px;">Lissa Rodriguez Llanes</td>
+<td style="width: 10.22%; height: 35.15px;">Aneiby Diaz</td>
+<td style="width: 10.8588%; height: 35.15px;">Kathryn Sparger</td>
+<td style="width: 10.0078%; height: 35.15px;">Kathryn Gotz</td>
+<td style="width: 9.79353%; height: 35.15px;">Emily Fernandez</td>
+<td style="width: 10.0071%; height: 35.15px;">Ethan Temple</td>
+</tr>
+<tr style="height: 35.15px;">
+<td style="width: 10.9297%;">Integration</td>
+<td style="width: 12.2782%; height: 35.15px;">Kyle Cubbedge</td>
+<td style="width: 12.9879%; height: 35.15px;">Bryan Marecos</td>
+<td style="width: 12.846%; height: 35.15px;">Nathan Benedict</td>
+<td style="width: 10.22%; height: 35.15px;">Ketty Dones</td>
+<td style="width: 10.8588%; height: 35.15px;">Haley Torres</td>
+<td style="width: 10.0078%; height: 35.15px;">Tifany Ewell</td>
+<td style="width: 9.79353%; height: 35.15px;">Coltin Miller</td>
+<td style="width: 10.0071%; height: 35.15px;">Steve Villanueva</td>
+</tr>
+<tr style="height: 35.15px;">
+<td style="width: 10.9297%;">Enforcement</td>
+<td style="width: 12.2782%; height: 35.15px;">Dominic Dimartino</td>
+<td style="width: 12.9879%; height: 35.15px;">Nathan Quartier</td>
+<td style="width: 12.846%; height: 35.15px;">Joshua Villegas</td>
+<td style="width: 10.22%; height: 35.15px;">Sarah Good</td>
+<td style="width: 10.8588%; height: 35.15px;">Lindy Madden Anderson</td>
+<td style="width: 10.0078%; height: 35.15px;">Savannah Peifer</td>
+<td style="width: 9.79353%; height: 35.15px;">Cindy Phebe</td>
+<td style="width: 10.0071%; height: 35.15px;">Gianna Paniagua</td>
+</tr>
+</tbody>
+</table>
+
+<p>Your goal is to get the raw data into a cleaned Excel file for your analyses. While I provide an example, feel free to use your own knowledge, Google, or other resources to get the file setup for analysis.</p>
+<p><strong>You should submit your completed<span style="color: #e62429;"> Excel file.</span></strong></p></div></section>
+<section class="item" id="data-management-data-cleaning-for-analysis-i-enforcement"><div class="item-head"><span class="kind kind-page">Page</span><h2>Data Management - Data Cleaning for Analysis I (Enforcement)</h2></div><div class="cbody"><p>The following is an example of data cleaning using the State Immigration Policy Resource data <span>from the <a class="inline_disabled" href="https://www.urban.org/data-tools/state-immigration-policy-resource?utm_source=chatgpt.com" target="_blank">Urban Institute</a></span><span>.</span></p>
+<p><span>1) Download the Updated_Enforcement_Polices_Data.xlsx file. Save the file in your project folder so that you can easily find the downloaded file later. You may want to download the APPENDIX file to better understand the data.&nbsp;</span></p>
+<p><span><img src="assets/img_1483071_116584116.png" alt="Data management screen shot1.png" data-api-endpoint="https://webcourses.ucf.edu/api/v1/courses/1483071/files/116584116" data-api-returntype="File" loading="lazy"></span></p>
+
+<p>2) Once you click the downloaded file, you should be able to open an Excel workbook that will look similar to below. If you do not see the table below, scroll down a bit and make sure that you are on "State Omnibus Policies" sheet.</p>
+<p><img src="assets/img_1483071_116584847.png" alt="Data management screen shot2.png" data-api-endpoint="https://webcourses.ucf.edu/api/v1/courses/1483071/files/116584847" data-api-returntype="File" loading="lazy"></p>
+
+<p>3) For this project, you only need&nbsp; seven sheets:</p>
+<p><strong>287(g) Task Force (0,1)&nbsp;</strong></p>
+<p><strong>287(g) Jail (0,1)</strong></p>
+<p><strong>Secure Communities (0,1)</strong></p>
+<p><strong>Limited Coop. w Detainers (0,1)</strong></p>
+<p><strong>E-Verify (0,1)</strong></p>
+<p><strong>Limited E-Verify (0,1)</strong></p>
+<p><strong>State Omnibus (0,1)&nbsp;</strong></p>
+<p>You can delete other sheets that you don't need for this project (right click the name of sheet at the bottom and choose delete).</p>
+<p><img src="assets/img_1483071_116587697.png" alt="Data management screen shot3.png" data-api-endpoint="https://webcourses.ucf.edu/api/v1/courses/1483071/files/116587697" data-api-returntype="File" loading="lazy"></p>
+
+<p>4) Now go to the very first sheet: <strong>(287(g) Task Force (0,1). </strong>You should be able to see a table similar to below.</p>
+<p><img src="assets/img_1483071_116587804.png" alt="Data management screen shot4.png" data-api-endpoint="https://webcourses.ucf.edu/api/v1/courses/1483071/files/116587804" data-api-returntype="File" loading="lazy"></p>
+
+<p>5) In this sheet, we only need the data table, so please delete the extra rows and columns as follows.</p>
+<p>&nbsp; &nbsp;(1) Delete the first row</p>
+<p>&nbsp; &nbsp;(2) Delete rows 54 to 58: Click the row number on the far left so the entire row is highlighted then right click and choose Delete.&nbsp;</p>
+<p>&nbsp; &nbsp;(3) Delete columns W, X, and Y: Click the column letter at the top to highlight the whole column and then right click and choose Delete.&nbsp;&nbsp; &nbsp; &nbsp; &nbsp;</p>
+<p>When you are done, your sheet should look similar to the image below.</p>
+<p><img src="assets/img_1483071_116588736.png" alt="Data management screen shot5-2.png" data-api-endpoint="https://webcourses.ucf.edu/api/v1/courses/1483071/files/116588736" data-api-returntype="File" loading="lazy"></p>
+
+<p>6)&nbsp;Please repeat the same cleanup process for the <strong data-start="157" data-end="179">other six sheets</strong> in this workbook.</p>
+<ul data-start="200" data-end="522">
+<li data-start="200" data-end="331">
+<p data-start="202" data-end="331">The exact rows and columns you need to delete will <strong data-start="253" data-end="283">be different on each sheet</strong>, so check carefully before removing anything.</p>
+</li>
+<li data-start="332" data-end="522">
+<p data-start="334" data-end="392">Your goal is to keep <strong data-start="355" data-end="363">only</strong> the main data table where:</p>
+<ol data-start="395" data-end="522">
+<li data-start="395" data-end="454">
+<p data-start="398" data-end="454"><strong data-start="398" data-end="434">The first row contains the years</strong> (column headers).</p>
+</li>
+<li data-start="457" data-end="522">
+<p data-start="460" data-end="522"><strong data-start="460" data-end="505">The first column contains the state names</strong> (row headers).</p>
+</li>
+</ol>
+</li>
+</ul>
+<p data-start="524" data-end="541">For each sheet:&nbsp;</p>
+<ol data-start="542" data-end="779">
+<li data-start="542" data-end="607">
+<p data-start="545" data-end="607">Identify and delete any extra rows above or below the table.</p>
+</li>
+<li data-start="608" data-end="672">
+<p data-start="611" data-end="672">Remove any extra columns to the right or left of the table.</p>
+</li>
+<li data-start="673" data-end="779">
+<p data-start="676" data-end="779">Make sure the resulting table has only the years in the first row and the states in the first column.</p>
+</li>
+</ol>
+<p data-start="781" data-end="865">When you’re done, every sheet should have the same clean, consistent table layout.</p>
+
+<p>7) Now you should have seven cleaned data tables, each showing a different type of state immigration enforcement policy by year. Below is a brief description of each variable (table) and an explanation of how it was measured.</p>
+<table style="border-collapse: collapse; width: 100%; height: 784px; border-color: #000000; border-style: solid;" width="64.4021%">
+<tbody>
+<tr style="height: 29px;">
+<td style="width: 10.8025%; height: 29px;" width="157">variable</td>
+<td style="width: 58.1929%; height: 29px;" width="523">definition</td>
+<td style="width: 31.0046%; height: 29px;" width="495">code</td>
+</tr>
+<tr style="height: 125px;">
+<td style="width: 10.8025%; height: 125px;">287(g) Task Force (0,1)</td>
+<td style="width: 58.1929%; height: 125px;" width="523">This variable&nbsp; indicates whether each state had a 287(g) task force model in place in each year. 287(g) deputizes local law enforcement to perform certain functions of federal immigration officials, including accessing federal immigration databases, and&nbsp; arresting and detaining individuals for suspected immigration violations. The task force model, which ended in 2012, allowed officials to act in the community.</td>
+<td style="width: 31.0046%; height: 125px;" width="495">0=None of the counties with the most immigrants had an agreement<br>1=Some of the counties with the most immigrants had an agreement<br>2=All of the counties with the most immigrants or a state-wide agency had an agreement</td>
+</tr>
+<tr style="height: 101px;">
+<td style="width: 10.8025%; height: 101px;">27(g) Jail (0,1)</td>
+<td style="width: 58.1929%; height: 101px;" width="523">This variable indicates whether each state had a 287(g) jail model in place in each year.&nbsp;&nbsp; The jail model allows officials to perform immigration enforcement functions in jails.</td>
+<td style="width: 31.0046%; height: 101px;" width="495">0=None of the counties with the most immigrants had an agreement<br>1=Some of the counties with the most immigrants had an agreement<br>2=All of the counties with the most immigrants or a state-wide agency had an agreement</td>
+</tr>
+<tr style="height: 125px;">
+<td style="width: 10.8025%; height: 125px;">Secure Communities (0,1)&nbsp;</td>
+<td style="width: 58.1929%; height: 125px;" width="523">Whether each state was participating in Secure Communities in each year. The dates here represent the Secure Communities "activation date," as reported by Immigration and Customs Enforcement (ICE). Some jurisdictions in each state may have signed a Secure Communities agreement earlier than this date, or may have had Secure Communities become active later than the date reported for the state.</td>
+<td style="width: 31.0046%; height: 125px;" width="495">0=State did not have the policy<br>1=State had the policy</td>
+</tr>
+<tr style="height: 77px;">
+<td style="width: 10.8025%; height: 77px;">Limits E-verify (0,1)</td>
+<td style="width: 58.1929%; height: 77px;" width="523">This variable indicates whether the state has a policy to block cities, counties, or other jurisdictions from requiring employers to use E-Verify, an electronic verification system that confirms the employment eligibility of workers.</td>
+<td style="width: 31.0046%; height: 77px;" width="495">0=State did not have the policy<br>1=State had the policy</td>
+</tr>
+<tr style="height: 101px;">
+<td style="width: 10.8025%; height: 101px;">E-Verify (0,1)</td>
+<td style="width: 58.1929%; height: 101px;" width="523">This variable&nbsp; indicates whether each state has a policy to mandate that some or all employers use E-Verify, an electronic verification system that confirms the employment eligibility of workers. Most states with this mandate require either public employers&nbsp; and state contractors, or all employers with at least a certain number of employees, to use E-Verify.</td>
+<td style="width: 31.0046%; height: 101px;" width="495">0=No E-Verify mandate<br>1=Employers mandated to use E-Verify for some hires<br>2=Employers mandated to use E-Verify for all hires</td>
+</tr>
+<tr style="height: 149px;">
+<td style="width: 10.8025%; height: 149px;">Limited Coop. w Detainers (0,1)</td>
+<td style="width: 58.1929%; height: 149px;" width="523">This variable&nbsp; indicates whether each state or some or all of the counties in the state with the highest immigrant population had a policy to not honor some or all Immigration and Customs Enforcement (ICE) detainer requests. These are written requests to local jails and law enforcement agencies asking that they hold individuals for an additional 48 hours after their release date to give ICE time to process the case and decide whether to take the individual into federal custody for removal.</td>
+<td style="width: 31.0046%; height: 149px;" width="495">0=None of the counties with the most immigrants had the policy<br>1=Some of the counties with the most immigrants had the policy<br>2=All of the counties with the most immigrants had the policy, or there was a state-wide policy in place</td>
+</tr>
+<tr style="height: 77px;">
+<td style="width: 10.8025%; height: 77px;">State Omnibus (0,1)</td>
+<td style="width: 58.1929%; height: 77px;" width="523">This variable indicates whether state has multiple enforcement-related measures on the books as a result of passing an omnibus immigration bill. Most of the measures overlap with the&nbsp; ones listed above.</td>
+<td style="width: 31.0046%; height: 77px;" width="495">0=State did not have the policy<br>1=State had the policy</td>
+</tr>
+</tbody>
+</table>
+
+<p>8) Last, save it as Excel (make sure to hit save).&nbsp; Now you have a clean file to work with!</p></div></section>
+<section class="item" id="data-management-data-cleaning-for-analysis-i-public-benefits"><div class="item-head"><span class="kind kind-page">Page</span><h2>Data Management - Data Cleaning for Analysis I (Public Benefits)</h2></div><div class="cbody"><p>The following is an example of data cleaning using the State Immigration Policy Resource data <span>from the <a class="inline_disabled" href="https://www.urban.org/data-tools/state-immigration-policy-resource?utm_source=chatgpt.com" target="_blank">Urban Institute</a></span><span>.</span></p>
+<p><span>1) Download the <strong>Updated_Public_Benefits_Data_0.xlsx</strong> file. Save the file in your project folder so that you can easily find the downloaded file later. You may want to download the APPENDIX file as well to better understand the data.&nbsp;</span></p>
+<p><img src="assets/img_1483071_116597383.png" alt="Data management screen shot6.png" data-api-endpoint="https://webcourses.ucf.edu/api/v1/courses/1483071/files/116597383" data-api-returntype="File" loading="lazy"></p>
+
+<p>2) Once you click the downloaded file, you should be able to open an Excel workbook that will look similar to below. If you do not see the table below, make sure that you are on the very first sheet named "<strong>TANF after 5-year bar (0,1)</strong>".</p>
+<p><img src="assets/img_1483071_116597724.png" alt="Data management screen shot7.png" data-api-endpoint="https://webcourses.ucf.edu/api/v1/courses/1483071/files/116597724" data-api-returntype="File" loading="lazy"></p>
+
+<p>3) For this project, you only need&nbsp; the following 12 sheets:</p>
+<p><strong>TANF after 5-year bar (0,1)</strong></p>
+<p><strong>Cash asst dur. 5-year bar (0,1)</strong></p>
+<p><strong>Food asst LPR kids (0,1)</strong></p>
+<p><strong>Food asst LPR adults (0,1)</strong></p>
+<p><strong>SSI replacement (0,1)</strong></p>
+<p><strong>Medicaid LPR kids (0,1)</strong></p>
+<p><strong>Pub ins unauth kids (0,1)</strong></p>
+<p><strong>Pub ins LPR adults (0,1)</strong></p>
+<p><strong>Medicaid unauth adult (0,1)</strong></p>
+<p><strong>Medicaid LPR preg (0,1)</strong></p>
+<p><strong>Medicaid unauth preg (0,1)</strong></p>
+<p><strong>Medicaid to LPR &gt;5 (0,1)</strong></p>
+
+<p>You can delete other sheets that you don't need for this project (right click the name of sheet at the bottom and choose delete).</p>
+<p><img src="assets/img_1483071_116598060.png" alt="Data management screen shot8.png" data-api-endpoint="https://webcourses.ucf.edu/api/v1/courses/1483071/files/116598060" data-api-returntype="File" loading="lazy"></p>
+
+<p>4) Now go to the very first sheet: <strong>TANF after 5-year bar (0,1). </strong>You should be able to see a table similar to below.</p>
+<p><img src="assets/img_1483071_116599024.png" alt="Data management screen shot7-1.png" data-api-endpoint="https://webcourses.ucf.edu/api/v1/courses/1483071/files/116599024" data-api-returntype="File" loading="lazy"></p>
+<p>5) In this sheet, we only need the data table, so please delete the extra rows and columns as follows.</p>
+<p>&nbsp; &nbsp;(1) Delete the first row</p>
+<p>&nbsp; &nbsp;(2) Delete rows 54 to 68: Click the row number on the far left so the entire row is highlighted then right click and choose Delete.&nbsp;</p>
+<p>&nbsp; &nbsp;(3) Delete columns V, W, and X: Click the column letter at the top to highlight the whole column and then right click and choose Delete.&nbsp;&nbsp; &nbsp; &nbsp; &nbsp;</p>
+<p>When you are done, your sheet should look similar to the image below.</p>
+<p><img src="assets/img_1483071_116599234.png" alt="Data management screen shot9.png" data-api-endpoint="https://webcourses.ucf.edu/api/v1/courses/1483071/files/116599234" data-api-returntype="File" loading="lazy"></p>
+
+<p>6)&nbsp;Please repeat the same cleanup process for the <strong data-start="157" data-end="179">other eleven sheets</strong> in this workbook.</p>
+<ul data-start="200" data-end="522">
+<li data-start="200" data-end="331">
+<p data-start="202" data-end="331">The exact rows and columns you need to delete will <strong data-start="253" data-end="283">be different on each sheet</strong>, so check carefully before removing anything.</p>
+</li>
+<li data-start="332" data-end="522">
+<p data-start="334" data-end="392">Your goal is to keep <strong data-start="355" data-end="363">only</strong> the main data table where:</p>
+<ol data-start="395" data-end="522">
+<li data-start="395" data-end="454">
+<p data-start="398" data-end="454"><strong data-start="398" data-end="434">The first row contains the years</strong> (column headers).</p>
+</li>
+<li data-start="457" data-end="522">
+<p data-start="460" data-end="522"><strong data-start="460" data-end="505">The first column contains the state names</strong> (row headers).</p>
+</li>
+</ol>
+</li>
+</ul>
+<p data-start="524" data-end="541">For each sheet:&nbsp;</p>
+<ol data-start="542" data-end="779">
+<li data-start="542" data-end="607">
+<p data-start="545" data-end="607">Identify and delete any extra rows above or below the table.</p>
+</li>
+<li data-start="608" data-end="672">
+<p data-start="611" data-end="672">Remove any extra columns to the right or left of the table.</p>
+</li>
+<li data-start="673" data-end="779">
+<p data-start="676" data-end="779">Make sure the resulting table has only the years in the first row and the states in the first column.</p>
+</li>
+</ol>
+<p data-start="781" data-end="865">When you’re done, every sheet should have the same clean, consistent table layout.</p>
+
+<p>7) Now you should have twelve cleaned data tables, each showing a different type of state immigration enforcement policy by year. Below is a brief description of each variable (table) and an explanation of how it was measured.</p>
+<table style="width: 1511px;" width="973">
+<tbody>
+<tr>
+<td style="width: 255.167px;" width="211">variable</td>
+<td style="width: 1009.7px;" width="557">definition</td>
+<td style="width: 245.133px;" width="205">code</td>
+</tr>
+<tr>
+<td style="width: 255.167px;">TANF after 5-year bar (0,1)</td>
+<td style="width: 1009.7px;" width="557">This variable indicates whether the state provides TANF to LPRs after their first five years with this status. Although federal funding is available, a few states deny TANF to LPRs even after the five-year waiting period. TANF provides cash assistance and supportive services for a limited period to low-income families with children, to pay for living expenses.</td>
+<td style="width: 245.133px;" width="205">0=State did not have the policy<br>1=State had the policy</td>
+</tr>
+<tr>
+<td style="width: 255.167px;">Cash asst dur. 5-year bar (0,1)</td>
+<td style="width: 1009.7px;" width="557">This variable notes whether each state funds TANF-like cash assistance for LPRs during their first five years with this status. TANF provides cash assistance and supportive services for a limited period to low-income families with children to pay for living expenses.</td>
+<td style="width: 245.133px;" width="205">0=State did not have the policy<br>1=State had the policy</td>
+</tr>
+<tr>
+<td style="width: 255.167px;">Food asst LPR kids (0,1)</td>
+<td style="width: 1009.7px;" width="557">This variable indicates whether State provides food stamps or SNAP benefits for low-income LPR children during their first five years with this status. Before 2003, several states offered food stamps to LPR children without a waiting period. A 2002 bill restored food stamp eligibility to LPR children during their first five years in that status, effective in April 2003.</td>
+<td style="width: 245.133px;" width="205">0=State did not have the policy<br>1=State had the policy</td>
+</tr>
+<tr>
+<td style="width: 255.167px;">Food asst LPR adults (0,1)</td>
+<td style="width: 1009.7px;" width="557">This variable indicates whether each state funds food stamps or SNAP-like food assistance for low-income LPRs during their first five years with this status.&nbsp;</td>
+<td style="width: 245.133px;" width="205">0=State did not have the policy<br>1=State had the policy</td>
+</tr>
+<tr>
+<td style="width: 255.167px;">SSI replacement (0,1)</td>
+<td style="width: 1009.7px;" width="557">This variable indicates whether each state offers cash assistance at levels close to those received under SSI to LPRs who are ineligible for SSI even after five years with this status. SSI supports seniors and people with disabilities, including children, who have very little or no income.</td>
+<td style="width: 245.133px;" width="205">0=State did not have the policy<br>1=State had the policy</td>
+</tr>
+<tr>
+<td style="width: 255.167px;">Medicaid LPR kids (0,1)</td>
+<td style="width: 1009.7px;" width="557">This variable indicates whether each state provides public health insurance to LPR children during their first five years with this status. Until 2009, some states provided insurance with state funds. A 2009 law allowed states to use federal matching funds to provide Medicaid or CHIP to LPR children during their first five years with that status. This variable shows both states that used federal matching funds and states that offered purely state-funded insurance.</td>
+<td style="width: 245.133px;" width="205">0=State did not have the policy<br>1=State had the policy</td>
+</tr>
+<tr>
+<td style="width: 255.167px;">Pub ins unauth kids (0,1)</td>
+<td style="width: 1009.7px;" width="557">This variable indicates whether each state funded public health insurance for children who were ineligible for federally funded public health insurance because of their immigration status.&nbsp; Some of these programs offer more comprehensive health insurance coverage than others.&nbsp;</td>
+<td style="width: 245.133px;" width="205">0=State did not have the policy<br>1=State had the policy</td>
+</tr>
+<tr>
+<td style="width: 255.167px;">Pub ins LPR adults (0,1)</td>
+<td style="width: 1009.7px;" width="557">This variable indicates whether each state funds public health insurance for LPR adults during their first five years with this status.&nbsp;</td>
+<td style="width: 245.133px;" width="205">0=State did not have the policy<br>1=State had the policy</td>
+</tr>
+<tr>
+<td style="width: 255.167px;">Medicaid unauth adult (0,1)</td>
+<td style="width: 1009.7px;" width="557">This variable indicates whether each state funds public health insurance for adults who are ineligible for public health insurance due to their immigration status.</td>
+<td style="width: 245.133px;" width="205">0=State did not have the policy<br>1=State had the policy</td>
+</tr>
+<tr>
+<td style="width: 255.167px;">Medicaid LPR preg (0,1)</td>
+<td style="width: 1009.7px;" width="557">This variable shows whether each state provided prenatal care to LPR pregnant women during their first five years with this status. Until 2002, this care was provided with state funds. Regulations issued in 2002 allowed states to fund limited prenatal care for new LPRs through a CHIP option; a 2009 law allowed states to fund some more-comprehensive health coverage to lawfully residing pregnant women through Medicaid/CHIP.&nbsp;&nbsp;&nbsp;</td>
+<td style="width: 245.133px;" width="205">0=State did not have the policy<br>1=State had the policy</td>
+</tr>
+<tr>
+<td style="width: 255.167px;">Medicaid unauth preg (0,1)</td>
+<td style="width: 1009.7px;" width="557">This variable indicates whether each state provides prenatal care, regardless of a woman’s status, through either a state-funded program or through a 2002 CHIP option.</td>
+<td style="width: 245.133px;" width="205">0=State did not have the policy<br>1=State had the policy</td>
+</tr>
+<tr>
+<td style="width: 255.167px;">Medicaid to LPR &gt;5 (0,1)</td>
+<td style="width: 1009.7px;" width="557">This variable indicates whether each state provides Medicaid and CHIP to LPRs after their first five years with this status. States that provide Medicaid to LPRs only once they accrue 40 quarters of work experience are assigned a zero (0).&nbsp;</td>
+<td style="width: 245.133px;" width="205">0=State did not have the policy<br>1=State had the policy</td>
+</tr>
+</tbody>
+</table>
+
+<p>8) Last, save it as Excel (make sure to hit save).&nbsp; Now you have a clean file to work with!</p></div></section>
+<section class="item" id="data-management-data-cleaning-for-analysis-i-integration"><div class="item-head"><span class="kind kind-page">Page</span><h2>Data Management - Data Cleaning for Analysis I (Integration)</h2></div><div class="cbody"><p>The following is an example of data cleaning using the State Immigration Policy Resource data <span>from the <a class="inline_disabled" href="https://www.urban.org/data-tools/state-immigration-policy-resource?utm_source=chatgpt.com" target="_blank">Urban Institute</a></span><span>.</span></p>
+<p><span>1) Download the <strong>Updated_Integration_Policies_Data_0.xlsx</strong> file. Save the file in your project folder so that you can easily find the downloaded file later. You may want to download the APPENDIX file as well to better understand the data.&nbsp;</span></p>
+<p><img src="assets/img_1483071_116603497.png" alt="Data management screen shot10.png" data-api-endpoint="https://webcourses.ucf.edu/api/v1/courses/1483071/files/116603497" data-api-returntype="File" loading="lazy"></p>
+
+<p>2) Once you click the downloaded file, you should be able to open an Excel workbook that will look similar to below. If you do not see the table below, make sure that you are on the very first sheet named "<strong>Tuition and aid policies</strong>".</p>
+<p><img src="assets/img_1483071_116604128.png" alt="Data management screen shot11.png" data-api-endpoint="https://webcourses.ucf.edu/api/v1/courses/1483071/files/116604128" data-api-returntype="File" loading="lazy"></p>
+
+<p>3) For this project, you only need&nbsp; the following 5 sheets:</p>
+<p><strong>In-state tuition (0,1)</strong></p>
+<p><strong>State financial aid (0,1)</strong></p>
+<p><strong>Ban from higher educ (0,1)</strong></p>
+<p><strong>English as official lang (0,1)</strong></p>
+<p><strong>Driver's Licenses (0,1)</strong></p>
+<p>You can delete other sheets that you don't need for this project (right click the name of sheet at the bottom and choose delete).</p>
+<p><img src="assets/img_1483071_116604178.png" alt="Data management screen shot12.png" data-api-endpoint="https://webcourses.ucf.edu/api/v1/courses/1483071/files/116604178" data-api-returntype="File" loading="lazy"></p>
+
+<p>4) Now go to the very first sheet: <strong>In-state tuition (0,1). </strong>You should be able to see a table similar to below.</p>
+<p><img src="assets/img_1483071_116604864.png" alt="Data management screen shot13.png" data-api-endpoint="https://webcourses.ucf.edu/api/v1/courses/1483071/files/116604864" data-api-returntype="File" loading="lazy"></p>
+
+<p>5) In this sheet, we only need the data table, so please delete the extra rows and columns as follows.</p>
+<p>&nbsp; &nbsp;(1) Delete the first row</p>
+<p>&nbsp; &nbsp;(2) Delete rows 54 to 68: Click the row number on the far left so the entire row is highlighted then right click and choose Delete.&nbsp;</p>
+<p>&nbsp; &nbsp;(3) Delete columns W, X, and Y: Click the column letter at the top to highlight the whole column and then right click and choose Delete.&nbsp;&nbsp; &nbsp; &nbsp; &nbsp;</p>
+<p>When you are done, your sheet should look similar to the image below.</p>
+<p><img src="assets/img_1483071_116599234.png" alt="Data management screen shot9.png" data-api-endpoint="https://webcourses.ucf.edu/api/v1/courses/1483071/files/116599234" data-api-returntype="File" loading="lazy"></p>
+
+<p>6)&nbsp;Please repeat the same cleanup process for the <strong data-start="157" data-end="179">other four sheets</strong> in this workbook.</p>
+<ul data-start="200" data-end="522">
+<li data-start="200" data-end="331">
+<p data-start="202" data-end="331">The exact rows and columns you need to delete will <strong data-start="253" data-end="283">be different on each sheet</strong>, so check carefully before removing anything.</p>
+</li>
+<li data-start="332" data-end="522">
+<p data-start="334" data-end="392">Your goal is to keep <strong data-start="355" data-end="363">only</strong> the main data table where:</p>
+<ol data-start="395" data-end="522">
+<li data-start="395" data-end="454">
+<p data-start="398" data-end="454"><strong data-start="398" data-end="434">The first row contains the years</strong> (column headers).</p>
+</li>
+<li data-start="457" data-end="522">
+<p data-start="460" data-end="522"><strong data-start="460" data-end="505">The first column contains the state names</strong> (row headers).</p>
+</li>
+</ol>
+</li>
+</ul>
+<p data-start="524" data-end="541">For each sheet:&nbsp;</p>
+<ol data-start="542" data-end="779">
+<li data-start="542" data-end="607">
+<p data-start="545" data-end="607">Identify and delete any extra rows above or below the table.</p>
+</li>
+<li data-start="608" data-end="672">
+<p data-start="611" data-end="672">Remove any extra columns to the right or left of the table.</p>
+</li>
+<li data-start="673" data-end="779">
+<p data-start="676" data-end="779">Make sure the resulting table has only the years in the first row and the states in the first column.</p>
+</li>
+</ol>
+<p data-start="781" data-end="865">When you’re done, every sheet should have the same clean, consistent table layout.</p>
+
+<p>7) Now you should have five cleaned data tables, each showing a different type of state immigration enforcement policy by year. Below is a brief description of each variable (table) and an explanation of how it was measured.</p>
+<table style="width: 1262px;" width="827">
+<tbody>
+<tr>
+<td style="width: 358.817px;" width="177">variable</td>
+<td style="width: 623.483px;" width="412">definition</td>
+<td style="width: 278.7px;" width="238">code</td>
+</tr>
+<tr>
+<td style="width: 358.817px;">In-state tuition (0,1)</td>
+<td style="width: 623.483px;" width="412">This variable indicates whether each state allows students who meet certain requirements to pay in-state tuition rates at its public colleges and universities, regardless of their immigration status.</td>
+<td style="width: 278.7px;" width="238">0=State did not have the policy<br>1=State had the policy</td>
+</tr>
+<tr>
+<td style="width: 358.817px;">State financial aid (0,1)</td>
+<td style="width: 623.483px;" width="412">This variable indicates whether each state allows students who meet certain requirements to access state financial aid, regardless of their immigration status.</td>
+<td style="width: 278.7px;" width="238">0=State did not have the policy<br>1=State had the policy</td>
+</tr>
+<tr>
+<td style="width: 358.817px;">Ban from higher educ (0,1)</td>
+<td style="width: 623.483px;" width="412">This variable indicates whether each state denies enrollment at its public colleges and universities to unauthorized immigrant students.</td>
+<td style="width: 278.7px;" width="238">0=State did not have the policy<br>1=State had the policy</td>
+</tr>
+<tr>
+<td style="width: 358.817px;">English as official lang (0,1)</td>
+<td style="width: 623.483px;" width="412">This variable indicates whether each state formally recognizes English as its official language.</td>
+<td style="width: 278.7px;" width="238">0=State did not have the policy<br>1=State had the policy</td>
+</tr>
+<tr>
+<td style="width: 358.817px;">Driver's Licenses (0,1)</td>
+<td style="width: 623.483px;" width="412">This variable indicates whether each state allows unauthorized immigrants to apply for driver’s licenses and state ID cards; these are not to be used for federal identification purposes.&nbsp;&nbsp;</td>
+<td style="width: 278.7px;" width="238">0=State did not have the policy<br>1=State had the policy</td>
+</tr>
+</tbody>
+</table>
+<p>8) Last, save it as Excel (make sure to hit save).&nbsp; Now you have a clean file to work with!</p></div></section>
+<div class="modnav"><a href="module01.html"><div class="nl">← Previous</div><div class="nt">Module 1: Intro to Data &amp; Project</div></a><a class="next" href="module03.html"><div class="nl">Next →</div><div class="nt">Module 3: Descriptive Statistics</div></a></div>
+</div>
+</main>
+<footer>
+  PAD 6701 &middot; School of Public Administration &middot; University of Central Florida &middot; Fall 2025
+</footer>
+<script>
+document.querySelectorAll('.sidebar a').forEach(a=>{a.addEventListener('click',()=>{document.querySelector('.sidebar').classList.remove('open')})});
+</script>
+</body>
+</html>
